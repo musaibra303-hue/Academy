@@ -1,13 +1,21 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>أكاديمية التمكين الأكاديمي</title>
 <style>[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:auto;background:#f2f6f7;color:#123649;font:17px/1.8 system-ui;max-width:1020px;padding:16px}header,section,details{padding:clamp(16px,3vw,32px);background:white;border-radius:20px;margin-bottom:16px}header{background:linear-gradient(110deg,#087769,#102e48);color:white}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:22px}button,a,select{display:inline-block;font:inherit;color:#134454;background:#edf5f6;border:1px solid #cde1e3;padding:9px 15px;margin:4px;border-radius:12px;cursor:pointer;text-decoration:none}button:hover,a:hover,.primary{background:#086b60;color:white}button:disabled{opacity:.72;cursor:default}#nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}#answers button{display:block;width:100%;margin:8px 0;text-align:start}progress,textarea{width:100%;accent-color:#078273}textarea{height:120px;font:inherit}summary{cursor:pointer;font-weight:bold}small{display:block}#feedback{background:#e9f6ef;padding:14px;border-radius:12px}#feedback:empty{display:none}article{padding:10px;border-bottom:1px solid #dde7eb}input{max-width:100%}
+#subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:16px 0}
+#subjects article{padding:14px;background:#f4f8fa;border-radius:16px;border:1px solid #dce9ed}
+#subjects h3{margin:0 0 8px;color:#145570}
+#subjects details{margin:6px 0;padding:10px 12px;border-radius:10px}
+#subjects summary small{color:#24685f;font-size:13px;font-weight:400}
+#subjects p{margin:10px 0}#subjects blockquote{margin:12px 0;padding:10px;border-right:3px solid #078273;background:#eef7f4}
+#subjects summary{font-size:16px}#subjects details[open]{outline:2px solid #078273}
+#activity{margin:8px 0;font-size:15px}#paths{padding:16px}
 </style>
-<header>الثاني المتوسط السعودي　 /　 تعلّم ذاتي<h1>أكاديمية التمكين الأكاديمي</h1>
+<header>
 <button id="start">ابدأ التشخيص الشامل</button><button id="review">راجع أخطائي</button><button id="login" hidden>الدخول بحساب Google</button>
 <small id="status">جلسة محلية • النتائج محفوظة في هذا المتصفح ويمكن لمستخدميه رؤيتها.</small></header>
-<section id="paths"><h2>اختر تدريبًا قصيرًا</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://ien.edu.sa/" target="_blank" rel="noopener">بوابة عين للكتب المدرسية ↗</a><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
+<section id="paths" tabindex="-1"><h2>موادي ودروسي</h2><small>٤ مواد دراسية و٤ مسارات تأسيسية • اضغط على عنوان الدرس لقراءة الشرح والمثال وحلّ التدريب.</small><div id="subjects"></div><h2>تدريب شامل لكل مسار</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://ien.edu.sa/" target="_blank" rel="noopener">بوابة عين للكتب المدرسية ↗</a><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
 <section id="coach"><h2>المدرّس الذكي • تدريب موجّه</h2><p id="tip"></p><button id="extra">مثال تدريبي جديد</button><div id="example" aria-live="polite"></div><small>أمثلة مساعدة لا تدخل في درجات التقرير. اختر المسار لتغيير موضوع التدريب.</small></section>
-<section id="lesson" tabindex="-1"><small id="step"></small><progress id="bar"></progress><h2 id="question" dir="auto"></h2><div id="answers"></div><button id="hint">تلميح المدرّس</button><div id="feedback" aria-live="polite"></div><button class="primary" hidden id="next">التالي</button></section>
+<section id="lesson" tabindex="-1"><small id="step"></small><progress id="bar"></progress><h2 id="question" dir="auto"></h2><div id="answers"></div><button id="hint">تلميح المدرّس</button><div id="feedback" aria-live="polite"></div><button class="primary" hidden id="next">التالي</button><button id="returnUnits">العودة إلى موادي ودروسي</button></section>
 <details id="parent"><summary>متابعة ولي الأمر • آخر ٧ أيام</summary><p>النسبة من جميع المحاولات، بما فيها التكرار. المراجعة تعتمد آخر إجابة لكل سؤال.</p><div id="report"></div>
 <div id="backup"><button id="download">تصدير النتائج الخاصة</button><label>استعادة نسخة <input type="file" id="restore" accept=".json"></label></div></details>
 <details><summary>المدرّس الذكي • شرح إضافي</summary>التلميحات والتوصيات محلية. لشرح حواري انسخ الطلب إلى ChatGPT بإشراف ولي الأمر، واحذف أي معلومات شخصية من صفحة الكتاب.<textarea id="prompt" readonly></textarea><button id="copy">نسخ الطلب</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">فتح ChatGPT ↗</a></details>
@@ -55,9 +63,11 @@ function clean(a){
 let log=[],queue=[],pos,score,mode,locked,cloud=null,viewer=false
 if(!config)try{log=clean(JSON.parse(localStorage.getItem('academy-log')||'[]'))}catch{$('status').textContent='تعذرت قراءة السجل المحلي.'}
 function missed(){return all.filter(({s,q})=>log.findLast(x=>x.s===s&&x.q===q)?.correct===false)}
+$('returnUnits').onclick=()=>{$('paths').focus();$('paths').scrollIntoView?.()}
+let started=false
 function run(list,label){
  if(!list.length){alert('لا توجد إجابات خاطئة للمراجعة حتى الآن.');return}
- queue=list;pos=score=0;mode=label;show();$('lesson').focus()
+ started=true;queue=list;pos=score=0;mode=label;$('lesson').hidden=false;show();$('lesson').focus()
 }
 const coaching=[
  ['التناسب','اقسم السعر على الكمية أولًا، ثم اضرب سعر الوحدة في الكمية المطلوبة.'],
@@ -94,7 +104,7 @@ function coach(s){
 function show(){
  locked=false
  const {s,q}=queue[pos], [p,a,c,e]=bank[s][q]
- $('coach').hidden=mode==='تشخيص';coach(s)
+ $('coach').hidden=mode==='تشخيص'||queue.length===1;coach(s)
  $('step').textContent=mode+' • '+names[s]+' • '+(pos+1)+' من '+queue.length
  $('bar').max=queue.length;$('bar').value=pos
  $('question').textContent=p;$('answers').replaceChildren();$('feedback').textContent=''
@@ -129,10 +139,42 @@ $('next').onclick=()=>{
  if(viewer){$('feedback').textContent='هذه نتيجة تجربتك فقط. لم تتغيّر درجات الطالب.';return}
  $('feedback').textContent=missed().length?'ابدأ بمراجعة '+names[missed()[0].s]+'، ثم أعد حل الأسئلة التي أخطأت فيها.':'أنهيت الجولة. اختر مسارًا جديدًا للتدريب.'
 }
+const titles=[["جمع الكسور المتشابهة","عندما تتساوى المقامات، نعدّ الأجزاء بجمع البسطين ونحتفظ بحجم الجزء نفسه.","خُمسان وخُمس واحد تساوي ثلاثة أخماس."],["المعادلات بخطوة واحدة","لعزل المجهول نفّذ العملية العكسية على طرفي المعادلة، ثم عوّض للتحقق.","إذا كان ٤س = ٢٠ نقسم على ٤ فنجد س = ٥."],["الجذر التربيعي","الجذر التربيعي الرئيسي لعدد موجب هو العدد الموجب الذي يعطيه عند ضربه في نفسه.","جذر ٦٤ يساوي ٨ لأن ٨ × ٨ = ٦٤."],["نظرية فيثاغورس","في المثلث القائم، مربع طول الوتر يساوي مجموع مربعي طولي الضلعين القائمين.","إذا كان الضلعان ٣ و٤ فإن مجموع المربعين ٢٥، وطول الوتر ٥."],["التناسب وسعر الوحدة","للمقارنة بين كميات مختلفة احسب ثمن وحدة واحدة ثم اضرب في العدد المطلوب.","٦ أقلام بـ١٨ ريالًا، إذن القلم بـ٣ والـ٤ أقلام بـ١٢."],["الخلية ومستويات التنظيم","تؤدي الخلية وظائف الحياة، وتتعاون خلايا متشابهة لتكوين نسيج. تتكامل الأنسجة لتكوين عضو.","خلايا عضلية تكوّن نسيجًا عضليًا يشارك في بناء القلب."],["طرق انتقال الحرارة","التوصيل يحدث بالتلامس والحمل بحركة السوائل أو الغازات. الإشعاع ينتقل بموجات ويمكنه عبور الفراغ.","تسخن ملعقة في الشاي بالتوصيل، وتصل طاقة الشمس إلينا بالإشعاع."],["المخاليط والمحاليل","المخلوط المتجانس له تركيب موحد، أما غير المتجانس فتختلف مكوناته من جزء إلى آخر.","ذوبان السكر في الماء يعطي محلولًا، بينما ينفصل الرمل عن الماء."],["حساب الكثافة","اقسم الكتلة على الحجم، وانتبه إلى وحدة كل منهما.","كتلة ٤٠ غ وحجم ٥ سم³ تعطي كثافة ٨ غ لكل سم³."],["المضارع البسيط","نستخدمه للعادات. نضيف عادةً s أو es مع he وshe وit في الجملة المثبتة.","He watches TV every evening."],["الأضداد في الإنجليزية","حدّد معنى الكلمة أولًا ثم ابحث عن كلمة تعكسه في السياق نفسه.","The bag is heavy. The box is light."],["الماضي البسيط","تدل yesterday على وقت مضى. نضيف ed للفعل المنتظم، وللأفعال الشاذة صيغ أخرى.","We played yesterday. She went home."],["وصف الموجودات","تأتي There is مع الاسم المفرد المعدود وThere are مع الجمع.","There is one pen. There are three pens."],["الفاعل","ابحث عن الفعل المبني للمعلوم ثم اسأل مَن قام به. الفاعل مرفوع.","في جملة زرعَ الفلاحُ القمحَ، الفلاحُ هو الفاعل."],["جمع التكسير","يتغير بناء المفرد عند جمعه، وقد تتغير حركاته أو حروفه.","قلم تصبح أقلام، وجبل تصبح جبال."],["نائب الفاعل","عند بناء الفعل للمجهول يُحذف الفاعل وينوب عنه اسم مرفوع.","فتحَ الحارسُ البابَ تصبح فُتِحَ البابُ."],["ظرف الزمان","يدل على زمن وقوع الفعل. اسأل متى وقع الحدث لتحدده.","وصل القطارُ مساءً. كلمة مساءً ظرف زمان منصوب."],["النسبة المئوية","حوّل النسبة إلى كسر مقامه ١٠٠ ثم اضرب في العدد.","٥٠٪ من ٩٠ تساوي نصفه، أي ٤٥."],["المتتابعات العددية","قارن كل حد بالذي يليه. اختبر الفرق أولًا ثم النسبة وتأكد من انطباق النمط على كل الحدود.","٣، ٩، ٢٧ تتبع الضرب في ٣، فيأتي ٨١."],["الخصم والسعر النهائي","احسب قيمة الخصم أولًا ثم اطرحها من السعر الأصلي.","خصم ١٠٪ على ٧٠ ريالًا يساوي ٧ ريالات، فيتبقى ٦٣."],["المتوسط الحسابي","مجموع القيم يساوي المتوسط مضروبًا في عددها. اطرح مجموع القيم المعروفة لإيجاد المفقود.","متوسط عددين ٩، إذا كان الأول ٧ فالثاني ١٨ ناقص ٧ أي ١١."],["التناظر اللفظي","صِف العلاقة بجملة قصيرة وطبّقها بالترتيب نفسه على الزوج الآخر.","المقص أداة للقص كما أن المفتاح أداة للفتح."],["الترادف في السياق","استبدل الكلمة بمرادفها واقرأ الجملة لتختبر بقاء المعنى.","عمل مُحكم يعني عملًا متقنًا."],["علاقات التضاد","حدّد إذا كانت الكلمتان تمثلان معنيين متعاكسين وابحث عن زوج مماثل.","بدء وانتهاء مثل صعود وهبوط."],["استنتاج معنى المفردة","استخدم ما قبل الكلمة وما بعدها لفهم المقصود منها.","تريّث قبل الإجابة ولم يتعجل، أي تمهّل."],["الاستدلال المنطقي","إذا انطبقت قاعدة على كل أفراد مجموعة فهي تنطبق على أي فرد منها، ولا يلزم العكس.","كل مربع مستطيل، لكن بعض المستطيلات ليست مربعات."],["التجربة العادلة","غيّر عاملًا واحدًا وثبّت بقية الظروف حتى تستطيع تفسير الفرق في النتائج.","لاختبار أثر الماء استخدم نباتين متشابهين وثبّت الضوء والتربة وغيّر كمية الماء."],["ترتيب العلاقات","رتّب المعطيات على خط واحد ثم اقرأ العلاقة بين الطرفين.","إذا سبق سالم فهدًا وسبق فهد بدرًا، فقد سبق سالم بدرًا."],["حدود التعميم","كلمة بعض تثبت وجود حالات ولا تسمح بتعميمها على الجميع.","وجود بعض الطلاب في المكتبة لا يثبت حضور كل طلاب المدرسة."],["القوة ووحداتها","القوة دفع أو سحب وقد تغيّر حركة جسم. ميّز بين وحدة القوة ووحدة الكتلة.","نقيس الكتلة بالكيلوغرام، والوزن قوة تقاس بالنيوتن."],["قراءة الصيغ الكيميائية","يشير الرمز إلى العنصر والرقم الصغير بعده إلى عدد ذراته. عدم وجود رقم يعني ذرة واحدة.","في CO₂ ذرة كربون وذرتان من الأكسجين."],["متوسط السرعة","اقسم المسافة الكلية على الزمن الكلي. إذا كانت المسافة بالمتر والزمن بالثانية فالسرعة بالمتر لكل ثانية.","قطع ٩٠ مترًا في ٣٠ ثانية يعطي ٣ أمتار في الثانية."],["التغير الفيزيائي والكيميائي","ينتج عن التغير الكيميائي مادة جديدة، بينما قد يتغير شكل المادة أو حالتها في التغير الفيزيائي.","احتراق الخشب تغير كيميائي وتقطيعه تغير فيزيائي."]]
+const cards=[],labels=[]
+let offset=0
+names.forEach((name,s)=>{
+ const card=document.createElement('article'),head=document.createElement('h3')
+ card.append(head);$('subjects').append(card);labels.push(head)
+ cards[s]=[]
+ bank[s].forEach((_,q)=>{
+ const [title,body,example]=titles[offset++]
+ const entry=document.createElement('details'),summary=document.createElement('summary'),state=document.createElement('small'),desc=document.createElement('p'),sample=document.createElement('blockquote'),go=document.createElement('button')
+ summary.textContent=(q+1)+' • '+title;summary.append(state)
+ desc.textContent=body;sample.textContent='مثال — '+example
+ go.className='primary';go.textContent='حل تدريب الدرس'
+ go.onclick=()=>run([{s,q}],title)
+ entry.append(summary,desc,sample,go);card.append(entry)
+ cards[s][q]={entry,title,state}
+ })
+})
+function openUnit({s,q}){
+ const item=cards[s][q]
+ item.entry.open=true
+ item.entry.scrollIntoView?.({block:'center'})
+}
 function report(){
+ cards.forEach((items,s)=>{
+ let count=0
+ items.forEach(({state},q)=>{
+ const last=log.findLast(x=>x.s===s&&x.q===q)
+ if(last)count++
+ state.textContent=last?(last.correct?'✓ آخر إجابة صحيحة':'تحتاج مراجعة'):'لم يُحلّ التدريب'
+ })
+ labels[s].textContent=names[s]+' • '+count+' من '+items.length+' تدريبات'
+ })
  if(viewer && $('activity')){
  const last=log.at(-1)
- $('activity').textContent=last?'آخر إجابة للطالب • '+names[last.s]+' • '+new Date(last.date).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'})+' — '+bank[last.s][last.q][0]+(last.correct?' ✓ صحيحة':' • تحتاج مراجعة'):'لم يُسجّل الطالب أي إجابة بعد. يمكنك تجربة أي مسار.'
+ $('activity').textContent=last?'آخر إجابة للطالب • '+names[last.s]+' / '+cards[last.s][last.q].title+' • '+new Date(last.date).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'})+' — '+bank[last.s][last.q][0]+(last.correct?' ✓ صحيحة':' • تحتاج مراجعة'):'لم يُسجّل الطالب أي إجابة بعد. يمكنك تجربة أي مسار.'
  $('latest').hidden=!last
  }
  const week=log.filter(x=>Date.now()-Date.parse(x.date)<604800000)
@@ -184,26 +226,29 @@ if(config){
  for(const node of learning)node.hidden=false
  if(viewer){
  const controls=document.createElement('div')
- controls.innerHTML='<button id="preview" class="primary">شاشة الطالب</button><button id="tracking">متابعة ولي الأمر</button><button id="latest">فتح آخر سؤال</button><p id="activity"></p><small>أنت تجرّب الدروس بحساب ولي الأمر. إجاباتك لا تُحفظ ولا تغيّر نتائج الطالب.</small>'
+ controls.innerHTML='<button id="preview" class="primary">موادي ودروسي</button><button id="tracking">متابعة ولي الأمر</button><button id="latest">فتح آخر درس تدرب عليه الطالب</button><p id="activity"></p><small>أنت تجرّب الدروس بحساب ولي الأمر. إجاباتك لا تُحفظ ولا تغيّر نتائج الطالب.</small>'
  gate.append(controls)
  function switchView(track){
  for(const node of learning)node.hidden=track
- $('coach').hidden=track||mode==='تشخيص'
+ $('lesson').hidden=track||!started
+ $('coach').hidden=track||!started||mode==='تشخيص'||queue.length===1
  $('parent').hidden=!track
  $('parent').open=track
  $('tracking').className=track?'primary':''
  $('preview').className=track?'':'primary'
  }
  $('tracking').onclick=()=>switchView(true)
- $('preview').onclick=()=>switchView(false)
- $('latest').onclick=()=>{const last=log.at(-1);if(last){switchView(false);run([last],'آخر سؤال أجاب عنه الطالب')}}
+ $('preview').onclick=()=>{switchView(false);$('paths').scrollIntoView?.()}
+ $('latest').onclick=()=>{const last=log.at(-1);if(last){switchView(false);openUnit(last)}}
  switchView(false)
  }
  report()
- const recent=log.at(-1)
- if(viewer&&recent){queue=[recent];mode='آخر سؤال أجاب عنه الطالب';pos=score=0;show()}
- else show()
- $('status').textContent=(viewer?'ولي الأمر • معاينة ومتابعة':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
+ $('lesson').hidden=true;$('coach').hidden=true
+ const header=document.querySelector('header')
+ $('paths').after(header)
+ gate.querySelector('p').textContent='الثاني المتوسط • ٣٣ درسًا قصيرًا'
+ 
+ $('status').textContent=(viewer?'ولي الأمر • معاينة ومتابعة':'جلسة الطالب')
  $('login').textContent='خروج';$('login').onclick=()=>A.signOut(auth).finally(()=>location.reload())
  }catch{if(auth)await A.signOut(auth).catch(()=>{});$('status').textContent='تعذر الدخول. استخدم الحساب المعتمد واسمح بالنوافذ المنبثقة. '}
  finally{$('login').disabled=false}
