@@ -10,11 +10,12 @@
 #subjects summary{font-size:16px}#subjects details[open]{outline:2px solid #078273}
 #activity{margin:8px 0;font-size:15px}#paths{padding:16px}
 #schoolTabs{margin:14px 0}#searchLesson,.studio textarea{font:inherit;padding:12px;width:100%;border:1px solid #9bbed0;border-radius:12px;background:#f7fafb}#outline h3{font-size:18px;color:#076658;border-bottom:1px solid #dbe8ea;padding-bottom:6px}#outline button{font-size:16px;background:white}#outline button:hover{color:#053a42;background:#d7f3e8}.studio{background:#f0f7f8;padding:16px;border-radius:18px;margin-top:14px;overflow-wrap:anywhere}.studio video{width:100%;max-width:760px;display:block;border-radius:14px;aspect-ratio:16/9;background:#102e48}.studio textarea{background:white;height:90px}.studio .reply{white-space:pre-wrap;background:#fff;padding:12px;border-radius:12px}.studio .reply:empty{display:none}.studio li{margin-block:10px}hr{margin:32px 0;border:0;border-top:1px solid #d8e6e6}#subjects article:has(details[open]){grid-column:1/-1}#subjects article{min-width:0}
+.teacher{border:1px solid #b6d9d1;background:white;border-radius:18px;padding:14px;margin-bottom:16px;scroll-margin-top:12px}.classHead,.talk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}.teacher .begin{background:#006858;color:white}.chalk{border-radius:13px;background:#10384a;color:white;padding:18px;margin:12px 0}.stage{color:#86e3cd}.message{font-size:21px;line-height:1.85;padding:12px 0}.history:not(:empty),.summaryClass:not(:empty){background:#fef5d9;padding:12px;margin:8px 0;border-radius:10px;white-space:pre-wrap}.talk input{flex:1 1 240px;min-width:0;padding:12px;font:inherit;border:1px solid #91b6c2;border-radius:10px}.teacher button,.teacher select{font-size:16px;padding:9px;margin:3px;max-width:100%}.diagram{display:flex;gap:4px;justify-content:center;font-size:20px;color:#aaf5d7}.diagram span{width:12%;height:30px;border:1px solid #9cdac5;border-radius:4px}.diagram .fill{background:#60d8ac}.teacher small{font-size:14px}.teacher .localReply:empty{display:none}
 </style>
 <header>
 <button id="start">ابدأ التشخيص الشامل</button><button id="review">راجع أخطائي</button><button id="login" hidden>الدخول بحساب Google</button>
 <small id="status">جلسة محلية • النتائج محفوظة في هذا المتصفح ويمكن لمستخدميه رؤيتها.</small></header>
-<section id="paths" tabindex="-1"><h2>الفصل الدراسي الأول · الثاني المتوسط</h2><small>اختر مادة أو ابحث في كل الوحدات. الشروح من إعداد الأكاديمية.</small>
+<section id="paths" tabindex="-1"><h2>الفصل الدراسي الأول · الثاني المتوسط</h2><small>اختر الدرس ثم اضغط «ابدأ الحصة معي». يشرح المدرّس خطوة بخطوة وينتظر إجابتك. يمكنك الكتابة أو التحدث.</small>
 <div id="schoolTabs"></div><input id="searchLesson" type="search" aria-label="ابحث عن درس" placeholder="ابحث عن درس مثل معدل التغير أو المناعة">
 <div id="room" hidden></div><button id="backSchool" hidden>العودة للفهرس</button><div id="outline"></div>
 <hr><h2>مراجعة وتأسيس · القدرات والتحصيلي</h2><small>هذه التدريبات هي التي تُسجل نتائجها في تقرير ولي الأمر. أمثلة المنهج للتعلم الذاتي.</small><div id="subjects"></div><h2>تدريب شامل لكل مسار</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
@@ -70,6 +71,7 @@ function missed(){return all.filter(({s,q})=>log.findLast(x=>x.s===s&&x.q===q)?.
 $('returnUnits').onclick=()=>{$('paths').focus();$('paths').scrollIntoView?.()}
 let started=false
 function run(list,label){
+ leaveClass()
  if(!list.length){alert('لا توجد إجابات خاطئة للمراجعة حتى الآن.');return}
  started=true;queue=list;pos=score=0;mode=label;$('lesson').hidden=false;show();$('lesson').focus()
 }
@@ -106,6 +108,7 @@ function coach(s){
  }
 }
 function show(){
+ leaveClass()
  locked=false
  const {s,q}=queue[pos], [p,a,c,e]=bank[s][q]
  $('coach').hidden=mode==='تشخيص'||queue.length===1;coach(s)
@@ -206,16 +209,205 @@ function explain(row,input){
  if(/مثال|اشرح|وضح|ما فهمت|كيف احل|بسط/.test(text)&&text.split(' ').length<6&&!/\d/.test(text))return lines.join('\n\n')
  const words=text.split(/[^\p{L}]+/u).filter(x=>x.length>=3&&!['كيف','ماذا','الفرق','بين','لماذا','يعني','اشرح','وش'].includes(x))
  const hits=[row,...curriculum].map(r=>({r,n:words.filter(w=>normalize(r.title+' '+r.lines.join(' ')).includes(w)).length})).sort((x,y)=>y.n-x.n)
- if(hits[0].n&&hits[0].n>=Math.ceil(words.length*.65)&&!/\d/.test(text))return 'من شرح '+hits[0].r.title+' —\n'+hits[0].r.lines.join('\n')
+ if(words.length&&hits[0].n&&hits[0].n>=Math.ceil(words.length*.65)&&!/\d/.test(text))return 'من شرح '+hits[0].r.title+' —\n'+hits[0].r.lines.join('\n')
  return ''
 }
+let micJob=null,ear=null,activeClass=null
+function leaveClass(){
+ activeClass?.stop()
+ activeClass=null
+}
+function releaseMic(){
+ const j=micJob
+ micJob=null
+ if(!j)return
+ clearTimeout(j.timer)
+ j.stream?.getTracks().forEach(t=>t.stop())
+ j.ctx?.close().catch(()=>{})
+ if(j.record?.state==='recording')j.record.stop()
+ if(j.pending){ear?.terminate();ear=null}
+ j.button.textContent='تكلّم'
+ j.button.disabled=false
+}
+async function dictate(button,field,status,english){
+ if(micJob?.button===button){micJob.finish?.();return}
+ releaseMic()
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!window.AudioContext){status.textContent='التسجيل غير متاح في هذا المتصفح. اكتب سؤالك هنا.';return}
+ if(!ear&&!confirm('التعرّف على الصوت اختياري. يحتاج أول استخدام لتنزيل نموذج Whisper متعدد اللغات على جهازك (قد يتجاوز ١٠٠ م.ب). المعالجة محلية. هل تريد المتابعة؟'))return
+ const j={button,pending:true}
+ micJob=j
+ const fail=()=>{if(micJob===j){releaseMic();status.textContent='تعذّر تشغيل الميكروفون أو نموذج الصوت. يمكنك الكتابة واستخدام الأزرار.'}}
+ try{
+ button.disabled=true
+ j.ctx=new AudioContext()
+ await j.ctx.resume()
+ if(micJob!==j)return
+ status.textContent='جارٍ تجهيز التعرّف المحلي. لم يبدأ التسجيل بعد.'
+ if(!ear){
+ const src=`import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
+ env.allowLocalModels=false
+ env.backends.onnx.wasm.numThreads=1
+ let transcribe
+ onmessage=async({data})=>{
+ try{
+ transcribe??=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{device:'wasm',dtype:'q8',progress_callback:p=>{if(p.status==='progress'&&p.total>1000000)postMessage({pct:Math.round(p.progress)})}})
+ if(!data.audio){postMessage({ready:true});return}
+ const r=await transcribe(data.audio,{language:data.lang,task:'transcribe',max_new_tokens:90})
+ postMessage({text:r.text})
+ }catch{postMessage({error:true})}
+ }`
+ const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
+ ear=new Worker(url,{type:'module'});URL.revokeObjectURL(url)
+ }
+ ear.onerror=fail
+ ear.onmessage=async({data})=>{
+ if(micJob!==j)return
+ try{
+ if(data.error)return fail()
+ if(data.pct!==undefined){status.textContent='تنزيل مكوّن الصوت على الجهاز '+data.pct+'٪';return}
+ if(data.ready){
+ j.pending=false
+ status.textContent='اسمح بالميكروفون عند ظهور طلب المتصفح.'
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ if(micJob!==j){stream.getTracks().forEach(t=>t.stop());return}
+ j.stream=stream
+ const chunks=[],rec=j.record=new MediaRecorder(stream)
+ rec.ondataavailable=e=>chunks.push(e.data)
+ rec.onerror=fail
+ rec.onstop=async()=>{
+ if(micJob!==j)return
+ try{
+ const audio=await j.ctx.decodeAudioData(await new Blob(chunks,{type:rec.mimeType}).arrayBuffer())
+ const ctx=new OfflineAudioContext(1,Math.max(1,Math.ceil(audio.duration*16000)),16000)
+ const source=ctx.createBufferSource();source.buffer=audio;source.connect(ctx.destination);source.start()
+ const samples=(await ctx.startRendering()).getChannelData(0)
+ if(micJob!==j)return
+ if(!samples.some(v=>Math.abs(v)>.015)){releaseMic();status.textContent='لم أسمع صوتًا واضحًا. حاول مرة أخرى.';return}
+ j.pending=true;ear.postMessage({audio:samples,lang:english?'english':'arabic'},[samples.buffer])
+ }catch{fail()}
+ }
+ j.finish=()=>{if(rec.state!=='recording')return;clearTimeout(j.timer);rec.stop();stream.getTracks().forEach(t=>t.stop());button.disabled=true;status.textContent='أحوّل كلامك إلى نص على الجهاز…'}
+ rec.start();button.disabled=false;button.textContent='إنهاء التسجيل';status.textContent='أستمع الآن • حتى ١٥ ثانية';j.timer=setTimeout(j.finish,15000)
+ }else{
+ j.pending=false;field.value=String(data.text||'').trim()
+ releaseMic();field.focus();status.textContent='راجع النص ثم اضغط إرسال.'
+ }
+ }catch{fail()}
+ }
+ ear.postMessage({init:true})
+ }catch{fail()}
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('pagehide',leaveClass)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveClass()})
+}
+const classQuestions=[["كيف نكتب ٠٫٤ في أبسط صورة؟","٢/٥","٤/١٠٠","عدّ المنازل بعد الفاصلة. أربعة أعشار، ثم نقسم البسط والمقام على اثنين."],["أي العددين أقرب للصفر؟","−٠٫٢","−٠٫٧","تخيّل خط الأعداد. نقطع خطوتين من عشرة بدل سبع للوصول للصفر."],["ما حاصل سالب نصف في ثلث؟","−١/٦","١/٦","حاصل ضرب عدد سالب وموجب سالب. اضرب ٢ في ٣ للمقام."],["كم نصفًا يوجد في ثلاثة أرغفة؟","٦","٣","قسّم كل رغيف إلى نصفين ثم عدّ القطع الثلاث المزدوجة."],["كم يساوي سبعة أتساع ناقص تُسعين؟","٥/٩","٥/١٨","كل قطعة حجمها تُسع. اطرح عدد القطع مع إبقاء حجمها ثابتًا."],["ما مجموع نصف وربع؟","٣/٤","٢/٦","استبدل النصف بربعين. كم ربعًا صار لديك؟"],["إذا استمر الفرق بزيادة ٢، فما التالي بعد ١، ٤، ٩، ١٦؟","٢٥","٢٣","الفروق ٣ ثم ٥ ثم ٧. أضف الفرق الفردي التالي إلى ١٦."],["كم يساوي ٢ أس ٥؟","٣٢","١٠","اضرب خمسة عوامل من العدد ٢. تتضاعف النتيجة مع كل عامل."],["ما أسّ العشرة عند كتابة ٥٦٠٠ بصيغة علمية؟","٣","٢","للوصول إلى ٥٫٦ حرّك الفاصلة من نهاية العدد ثلاث خانات."],["ما الجذر التربيعي الرئيسي للعدد ١٦٩؟","١٣","١٢","قارن مربع ١٢ وهو ١٤٤ بمربع العدد التالي."],["إلى أي عدد صحيح نقرّب جذر ٥٠؟","٧","٨","٥٠ قريب من ٤٩ وأقل من مربع ٧٫٥."],["٦ يلعبون كرة و٥ يسبحون، وبينهم اثنان يمارسان الاثنين. كم شخصًا مختلفًا؟","٩","١١","عند جمع المجموعتين عُدّ الشخصان المشتركان مرتين. اطرح التكرار."],["أي الجذرين غير نسبي؟","جذر ٧","جذر ١٦","ابحث عن العدد الذي لا يساوي مربع عدد صحيح."],["ضلعان قائمان طولهما ٩ و١٢. ما طول الوتر؟","١٥","٢١","اجمع ٨١ و١٤٤ ثم خذ جذر المجموع."],["وتر طوله ١٠ وضلع قائم طوله ٦. كم الضلع الآخر؟","٨","٤","اطرح مربع ٦ من مربع ١٠. خذ جذر الفرق."],["ما المسافة بين (٢، ١) و(٢، ٧)؟","٦","٨","لا يوجد تغير أفقي. احسب الفرق بين الإحداثيين الرأسيين."],["ثمن قطعتين ٦ ريالات وثمن ٥ قطع ١٥ ريالًا. هل السعر متناسب؟","نعم","لا","اقسم كل ثمن على عدد القطع. في الحالتين سعر القطعة ٣."],["زاد الرصيد من ٤٠ إلى ٧٠ خلال ٥ أيام. ما متوسط الزيادة اليومية؟","٦","١٤","ابدأ بالفرق، وهو ٣٠، ثم وزعه على الأيام الخمسة."],["المسافات عند الساعات ١ و٢ و٣ هي ٤ و٨ و١٦. هل المعدل ثابت؟","لا","نعم","الزيادة الأولى ٤ والثانية ٨ خلال زمنين متساويين. التضاعف لا يعني ثبات الفرق."],["أربعة أقلام بـ١٢ ريالًا. كم ثمن ٧ أقلام بالسعر نفسه؟","٢١","١٩","اعرف ثمن القلم بقسمة ١٢ على ٤ ثم اضرب في ٧."],["قسّم ٢٨ بنسبة ٣ إلى ٤. كم نصيب الجزء الأصغر؟","١٢","١٦","ارسم سبع خانات. قيمة الخانة ٤ والصغير يأخذ ثلاث خانات."],["هل مستطيل ٢ في ٣ يشبه مستطيل ٤ في ٩؟","لا","نعم","عرض الأول تضاعف وطوله صار ثلاثة أمثال. نحتاج معاملًا واحدًا."],["طول ١٨ صُغّر بمعامل الثلث. ما الطول الجديد؟","٦","٥٤","التصغير ينتج طولًا أقل. قسّم ١٨ إلى ثلاث حصص."],["عصا طولها ٣ وظلها ٢. ما طول عمود ظله ٨ في الظروف نفسها؟","١٢","٦","ظل العمود أربعة أمثال ظل العصا. اضرب طولها في العامل نفسه."],["كم تساوي ٣٥٪ من ٢٠٠؟","٧٠","٣٥","٣٠٪ تساوي ٦٠ و٥٪ تساوي ١٠. اجمعهما."],["أقرب تقدير لـ٤٩٪ من ١٠٢؟","٥٠","٢٥","قرّب النسبة إلى النصف والعدد إلى مئة."],["إذا كان ١٢ يمثل ٢٥٪ من عدد، فما العدد؟","٤٨","٣","المعطى ربع الكل. اجمع أربعة أرباع متساوية."],["ارتفع السعر من ٥٠ إلى ٦٠. ما نسبة الارتفاع؟","٢٠٪","١٠٪","الفرق عشرة ريالات. اقسمه على السعر القديم واضرب في مئة."],["زاويتان متتامتان إحداهما ٣٥ درجة، فما الأخرى؟","٥٥","١٤٥","المتتامتان مجموعهما ٩٠، والمتكاملتان مجموعهما ١٨٠."],["أي عدد ينفي أن جميع الأعداد الأولية فردية؟","٢","٩","المثال المضاد يجب أن يكون أوليًا وزوجيًا معًا."],["ما مجموع زوايا سداسي محدب بالدرجات؟","٧٢٠","١٠٨٠","اطرح اثنين من عدد الأضلاع ثم اضرب في ١٨٠."],["هل يتطابق مربعان متساويا الضلع إذا أدرت أحدهما؟","نعم","لا","الدوران يغيّر الاتجاه ويحفظ الأطوال والزوايا."],["كم محور تماثل لمستطيل غير مربع؟","٢","٤","جرّب طيّه أفقيًا ورأسيًا. القطر لا يطابق النصفين بالطي هنا."],["انعكست نقطة حول محور الصادات. أي إحداثي يتغير في الإشارة؟","السيني","الصادي","المحور رأسي. تتحرك النقطة من اليمين لليسار أو العكس."],["نقطة إحداثيها السيني ٥. انتقلت وحدتين يسارًا. ما السيني الجديد؟","٣","٧","التحرك لليسار ينقص قيمة السينات."],["نصف دورة يعادل كم درجة؟","١٨٠","٩٠","الدورة الكاملة ٣٦٠ درجة. اقسمها إلى جزأين متساويين."],["قراءة الميزان ١٥ غرامًا. ما نوع العبارة؟","ملاحظة كمية","فرضية","الميزان أعطى قياسًا مباشرًا. الفرضية تفسير ينتظر الاختبار."],["إذا غيّرنا حرارة الماء لقياس زمن الذوبان، فما المتغير التابع؟","زمن الذوبان","حرارة الماء","اسأل ما الذي نقيسه نتيجة التغيير الذي أجريناه؟"],["هل زيادة سرعة التحريك وحدها ترفع ذائبية الملح عند ثبات الظروف؟","لا","نعم","افصل زمن الذوبان عن أقصى كمية تذوب عند الاتزان."],["محلول رقمه الهيدروجيني ٥ عند حرارة الغرفة، كيف تصنفه؟","حمضي","قاعدي","قارن الرقم بسبعة. الأصغر يقع على الجانب الحمضي."],["أي حالة لها حجم شبه ثابت وتأخذ شكل وعائها؟","السائلة","الغازية","الغاز يتمدد ليشغل الحيز المتاح كله، والسائل له سطح محدد."],["هل يمكن إضافة حرارة أثناء الانصهار دون ارتفاع درجة حرارة مادة نقية عند ضغط ثابت؟","نعم","لا","تُستهلك الطاقة في تغيير الحالة أثناء التحول."],["أين يكون ضغط الماء أكبر في حوض ساكن؟","قرب القاع","قرب السطح","تخيّل وزن عمود الماء فوق كل نقطة."],["عند مضاعفة سرعة جسم مع ثبات كتلته، كم مرة تصير طاقة حركته؟","أربع مرات","مرتين","طاقة الحركة تتناسب مع مربع السرعة. احسب مربع ٢."],["ما أبرز تحول للطاقة عند رفع كتاب ببطء إلى رف أعلى؟","تزداد طاقة وضعه","تقل طاقة وضعه","قارن ارتفاع مركز الكتاب عن الأرض قبل الرفع وبعده."],["أي وعاء ينقل الدم من القلب إلى الرئتين؟","الشريان الرئوي","الوريد الرئوي","سمّ الوعاء حسب اتجاه جريان الدم بالنسبة للقلب."],["ما الذي يفسر سرعة التعرف على مسبب مرض سابق؟","خلايا الذاكرة","خلايا الدم الحمراء","تتخصص بعض الخلايا المناعية في تذكّر ما واجهته."],["أي العمليات تمثل هضمًا كيميائيًا؟","تفكيك النشا بإنزيم","تقطيع الطعام بالأسنان","اسأل هل تغير تركيب الجزيئات أم حجم القطع فقط؟"],["أي عضو يطرح ثاني أكسيد الكربون مع الزفير؟","الرئتان","الكليتان","تنتقل الغازات بين الدم والهواء في الحويصلات."],["___ he here on vacation?","Is","Are","مع he نختار صيغة المفرد من فعل الكينونة."],["She ___ a cake now.","is making","make","كلمة now تشير لحدث مستمر الآن. استخدم is مع الفعل المنتهي بـ ing."],["What ___ your father do?","does","do","your father مفرد غائب مثل he."],["اختر موضع ظرف التكرار الصحيح في جملة عادية.","I often swim.","I swim oftenly.","نضع often قبل الفعل الرئيسي swim ولا نضيف لها ly."],["___ there any oranges?","Are","Is","البرتقال هنا جمع معدود وينتهي بحرف الجمع."],["They ___ in Abha yesterday.","were","was","الزمن ماضٍ والضمير جمع."],["Did you ___ the match?","watch","watched","الفعل المساعد حمل علامة الماضي فاستعمل الفعل الأساسي."],["You should ___ a break.","take","to take","الفعل بعد should يأتي دون to."],["أي عبارة تجمع فكرتي السرعة وكثرة الركاب؟","مزايا القطار","لون القطار","الفكرة العامة تضم التفاصيل المشتركة ولا تضيف معلومة بعيدة."],["ما الذي يسجله رسام القلب؟","النشاط الكهربائي للقلب","درجة حرارة الجسم","ارجع إلى الشيء الذي يتحول إلى خطوط في وصف الجهاز."],["ما أول خطوة عند استطلاع مقال جديد؟","تصفح العناوين والصور","حفظ الفقرة الأخيرة","الاستطلاع يعطي خريطة للمحتوى قبل قراءته تفصيليًا."],["في عبارة العلم نور، ما وجه الشبه؟","الهداية وكشف الغموض","شكل الحروف","فكر في أثر الضوء على الطريق وأثر المعرفة على الفهم."],["لماذا كُتبت همزة بِيئة على نبرة؟","سبقها ياء ساكنة","سبقها حرف مضموم","انظر إلى الحرف السابق مباشرة في كلمة بيئة."],["أي حرف تنتهي به كلمة يقين؟","النون","الياء","اتبع مسار الكتابة من اليمين نحو اليسار."],["ما ظرف المكان في جملة رجعت مساءً وجلست خلف الباب؟","خلف","مساءً","اسأل أين جلست، لا متى رجعت."],["أكمل ليس الطريقُ ...","طويلًا","طويلٌ","ليس ترفع الاسم وتنصب الخبر."],["من الفاعل في زرعتْ هندٌ الشجرةَ؟","هند","الشجرة","ابحث عمّن قام بالزرع."],["أصلح البطل العطل فعاد النور. ما النتيجة؟","عودة النور","إصلاح العطل","النتيجة هي ما حدث بسبب الإصلاح."],["أي سؤال يتيح للضيف شرح تجربته بتفصيل؟","كيف طوّرت فكرتك؟","هل نجحت؟","ابحث عن سؤال لا تكفي للإجابة عنه نعم أو لا."],["ما الأقوى في إثبات نجاح جهاز؟","نتائج تجربة موثقة","عنوان مثير","يجب أن يستطيع شخص آخر فحص الدليل."],["ما القيمة التي يمثلها تسليم المفقود لصاحبه؟","الأمانة","المنافسة","فكر في حماية حق المالك رغم غيابه."],["ما الذي يزيد أثر كوب ماء في مسافر عطشان؟","حاجته للماء","لون الكوب","اربط العطاء بظرف المتلقي لا بمظهر الهدية."],["أي سؤال يبحث عن سبب تغير معاملة الضيف؟","لماذا تغيّرت المعاملة؟","متى بدأت الوليمة؟","اختر أداة السؤال عن السبب."],["ما معنى مرّت دقيقة كأنها عام؟","استثقال الانتظار","قياس دقيق للوقت","المبالغة تعبر عن شعور المتحدث."],["اختر الرسم الصحيح عند تنوين كلمة سماء بالنصب.","سماءً","سماءًا","لا تضف ألفًا بعد همزة سبقها ألف."],["لماذا لا تتصل الدال بالقاف في فندق؟","الدال لا تتصل بما بعدها","القاف لا تتصل بما قبلها","قارن القاف في فندق بالقاف في كلمة حق."],["أكمل مررتُ بـ...","أخيك","أخوك","الباء حرف جر والأسماء الخمسة تجر بالياء عند استيفاء شروطها."],["أكمل لم ... الطالبُ.","يكتبْ","يكتبُ","لم تجزم المضارع الصحيح الآخر بالسكون."],["ما نائب الفاعل في فُتِحَ البابُ؟","الباب","فُتِحَ","ابحث عن الاسم المرفوع بعد الفعل المبني للمجهول."],["أي عبارة حوار مباشر؟","سالم: أين الكتاب؟","سأل سالم عن الكتاب.","في الحوار نسمع كلام الشخصية نفسه."],["ماذا يفعل مدير الندوة إذا استأثر متحدث بالوقت؟","ينظّم الأدوار","يلغي بقية الآراء","هدف الإدارة أن تتاح فرصة عادلة للجميع."],["مراجعة الخطاط للوحة قبل تسليمها تدل على ماذا؟","الإتقان","التسرع","اربط الفعل بالحرص على الجودة."],["ما المهارة التي يدل عليها تولي مسؤولية الجيش؟","القيادة","الخطابة وحدها","المهمة تتطلب تنظيم الفريق واتخاذ القرار."],["ما التطبيق العملي لخفض الصوت عند الاختلاف؟","الحوار بهدوء","مقاطعة المتحدث بالصراخ","تأمل أثر نبرة المتحدث على الطرف الآخر."],["أي معلومة أنسب لتلخيص عمل شخصية دبلوماسية؟","دورها في تمثيل بلدها","لون ملابسها","اختر التفصيل المتصل بالمهمة مباشرة."],["أي موقف يدل على العدل؟","تطبيق الحكم نفسه على المتساوين في الحال","تفضيل الصديق لمجرد صداقته","افحص أثر العلاقة الشخصية على القرار."],["ما سبب كتابة همزة شاطئ على نبرة؟","كسرة الطاء","فتحة الشين","العبرة بحركة الحرف السابق للهمزة الأخيرة مباشرة."],["ما الحرف المماثل للضاد في جسمه دون النقطة؟","الصاد","الشين","تخيّل الضاد بعد إزالة النقطة."],["أي فعل معتل؟","وجد","جلس","ابحث عن حرف علة في أصول الفعل الثلاثة."],["ما نوع التوكيد في حضر الطلاب كلهم؟","معنوي","لفظي","كلمة كل اتصلت بضمير يعود على الطلاب ولم يتكرر اللفظ."],["ما المفعول به في شاهدتْ ريمٌ القمرَ؟","القمر","ريم","اسأل ماذا شاهدت ريم؟"],["أي صياغة سردية لقول نورة سأقرأ؟","قالت نورة إنها ستقرأ.","نورة: سأقرأ.","انقل العبارة بلسان الراوي وعدّل الضمير."],["ما الأنسب في ختام حفل تكريم؟","تهنئة المكرّمين وشكر الداعمين","بدء موضوع جديد","الخاتمة تعود إلى هدف المناسبة."],["بم ارتبط لقب ذات النطاقين؟","تجهيز الزاد والسقاء للهجرة","كتابة الرسائل","تذكر الغرض الذي استُخدم فيه النطاق."]]
+const classResults=new Map()
+function checkpoint(row){
+ const i=curriculum.findIndex(x=>x.id===row.id)
+ if(i>=0)return classQuestions[i]
+ const {s,q}=all[Number(row.id)], [prompt,options,c,why]=bank[s][q]
+ return [prompt,options[c],options[(c+1)%options.length],why]
+}
+function mountTeacher(panel,row,video){
+ const get=k=>panel.querySelector('.'+k)
+ const index=curriculum.findIndex(r=>r.id===row.id)
+ const subject=index>=0?names[row.subject]:names[all[Number(row.id)].s]
+ const [question,right,other,hint]=checkpoint(row)
+ panel.innerHTML='<div class="classHead"><b class="role"></b><button class="begin">ابدأ الحصة معي ◀</button></div><div class="live" hidden><div class="chalk"><small class="stage"></small><div class="message" aria-live="polite" dir="auto"></div><div class="diagram"></div><div class="choices"></div></div><button class="advance primary">التالي</button><button class="simplify">ما فهمت</button><button class="repeat">أعد الشرح</button><button class="mute">كتم الصوت</button><button class="finishClass">إنهاء الحصة</button><div class="history" aria-live="polite"></div><form class="talk"><input class="typed" maxlength="420" autocomplete="off" placeholder="اكتب سؤالك أو إجابتك" aria-label="سؤال للمدرّس"><button class="send primary">إرسال</button><button type="button" class="speak">تكلّم</button><select class="language" aria-label="لغة الميكروفون"><option value="ar">عربي</option><option value="en">English</option></select></form><small class="voiceNote"></small><small class="micNote">الميكروفون اختياري. لن يبدأ إلا بعد طلبك.</small><button class="smart" hidden>اسأل النموذج المحلي • تنزيل نحو ٨٠٠ م.ب أول مرة</button><p class="localReply"></p></div><div class="summaryClass"></div>'
+ get('role').textContent='مدرّس '+subject+' الافتراضي'
+ let n=0,tries=0,done=false,quiet=false,helped=false,lastQuestion=''
+ const board=get('message'),next=get('advance'),field=get('typed'),choices=get('choices'),notes=get('history')
+ const teacher={stop:()=>{releaseMic();if(typeof window!=='undefined')window.speechSynthesis?.cancel()}}
+ function own(){if(activeClass!==teacher){leaveClass();activeClass=teacher}video.pause()}
+ function say(text){
+ own()
+ if(micJob?.button===get('speak'))releaseMic()
+ const synth=typeof window==='undefined'?null:window.speechSynthesis
+ synth?.cancel()
+ if(quiet)return
+ const lang=/[ء-ي]/.test(text)?'ar':'en'
+ const v=synth?.getVoices().find(v=>v.localService&&v.lang.startsWith(lang))
+ get('voiceNote').textContent=v?'الشرح بصوت الجهاز':'الصوت المحلي غير متوفر لهذه اللغة. تابع الشرح المكتوب.'
+ if(v){const speech=new SpeechSynthesisUtterance(text);speech.voice=v;speech.lang=v.lang;speech.rate=.94;synth.speak(speech)}
+ }
+ function respond(text){notes.textContent=text;say(text)}
+ function draw(){
+ const d=get('diagram');d.replaceChildren()
+ if(n===5)return
+ const patterns={m13:'٦² + ٨² = ٣٦ + ٦٤ = ١٠٠',m14:'١٣² − ٥² = ١٤٤',m17:'(٣٠ − ١٢) ÷ (٥ − ٢) = ٦',m19:'١٢ ÷ ٣ = ٤   ←   ٤ × ٥ = ٢٠',m27:'٢٠ ÷ ٨٠ × ١٠٠ = ٢٥٪',m07:'٣ × ٣ × ٣ × ٣ = ٨١',m15:'٣² + ٤² = ٢٥',m30:'(٥ − ٢) × ١٨٠ = ٥٤٠'}
+ if(n>=3&&patterns[row.id]){d.dir='ltr';d.textContent=patterns[row.id]}
+ if(['m04','m05','00','m20'].includes(row.id)&&n>0){
+ const [total,filled]=({m04:[7,n<3?5:3],m05:[6,n<3?3:5],'00':[6,n<3?2:3],m20:[5,2]})[row.id]
+ for(let k=0;k<total;k++){let b=document.createElement('span');b.className=k<filled?'fill':'';d.append(b)}
+ }
+ }
+ function step(){
+ own();notes.textContent='';choices.replaceChildren();get('smart').hidden=true;get('localReply').textContent=''
+ get('stage').textContent=['١ / ٦ • الفكرة','٢ / ٦ • فكّر في المثال','٣ / ٦ • الخطوة الأولى','٤ / ٦ • الخطوة الثانية','٥ / ٦ • الحل','٦ / ٦ • دورك'][n]
+ board.textContent=n===5?question:row.lines[n];draw()
+ next.hidden=n===5;next.textContent=['أعطني مثالًا','ابدأ الحل','الخطوة التالية','أظهر النتيجة','اختبرني'][n]||'التالي'
+ if(n===5){
+ const opts=Math.random()<.5?[right,other]:[other,right]
+ for(const value of opts){const b=document.createElement('button');b.textContent=value;b.dir='auto';b.onclick=()=>answer(value);choices.append(b)}
+ }
+ say(n===5?question+' الخيار الأول '+choices.children[0].textContent+'، الخيار الثاني '+choices.children[1].textContent:board.textContent)
+ }
+ const cleanAnswer=s=>(normalize(right)===normalize(other)?s:normalize(s)).trim().replace(/−/g,'-').replace(/[.؟!،\s]+$/,'').replace(/\s+/g,'')
+ function answer(value){
+ if(done)return
+ const ok=cleanAnswer(value)===cleanAnswer(right)
+ if(!ok&&tries++===0){helped=true;respond('نجرّب مرة ثانية. '+hint);return}
+ done=true;choices.replaceChildren()
+ const result=ok?(helped?'نجحت بعد المساعدة':'نجحت من أول محاولة'):'يحتاج مراجعة'
+ const note=result+' • الإجابة '+right+'. '+hint
+ if(!viewer)classResults.set(row.id,{title:row.title,result,review:!ok||helped})
+ const review=[...classResults.values()].filter(x=>x.review).map(x=>x.title)
+ get('summaryClass').textContent=viewer?'تجربة ولي الأمر • لم تُسجّل أي درجة':('ملخص الجلسة • '+classResults.size+' دروس. '+(review.length?'راجع '+review.join('، '):'واصل إلى درس آخر.')+' هذا الملخص مؤقت ولا يُرسل إلى التقرير.')
+ respond(note)
+ next.hidden=false;next.textContent='أعد الحصة'
+ }
+ function simplify(){
+ if(n===5){helped=true;respond(hint);return}
+ const alt=[row.lines[1]+' '+row.lines[2],row.lines[0]+' '+row.lines[2],row.lines[1]+' '+row.lines[3],row.lines[2]+' '+row.lines[4],row.lines.slice(2).join(' ')]
+ respond('خلّنا نربطها بالمثال. '+alt[n])
+ }
+ function begin(){own();done=helped=false;n=tries=0;get('live').hidden=false;get('begin').textContent='ابدأ من جديد';field.value='';step();panel.scrollIntoView?.({block:'start'})}
+ get('begin').onclick=begin
+ next.onclick=()=>{if(done)return begin();if(n<5){n++;step()}}
+ get('simplify').onclick=simplify
+ get('repeat').onclick=()=>say(board.textContent)
+ get('mute').onclick=()=>{quiet=!quiet;get('mute').textContent=quiet?'تشغيل الصوت':'كتم الصوت';say(board.textContent)}
+ get('finishClass').onclick=()=>{teacher.stop();get('live').hidden=true;get('begin').textContent='ابدأ الحصة معي ◀';field.value='';notes.textContent=''}
+ get('speak').onclick=()=>{own();window.speechSynthesis?.cancel();dictate(get('speak'),field,get('micNote'),get('language').value==='en')}
+ get('smart').onclick=()=>modelAnswer(lastQuestion,row,get('localReply'),get('smart'))
+ get('talk').onsubmit=e=>{
+ e.preventDefault();const input=field.value.trim();if(!input)return
+ field.value='';get('smart').hidden=true;get('localReply').textContent=''
+ const q=normalize(input)
+ if(n===5&&!done&&/^(الاول|الاولى|الخيار الاول|الاجابة الاولى|الثاني|الثانية|الخيار الثاني|الاجابة الثانية)$/.test(q))return choices.children[q.includes('ثان')?1:0].click()
+ if(n===5&&!done&&normalize(right)===normalize(other)&&input!==right&&input!==other)return respond('الحركة الإعرابية هي الفرق هنا. اختر إحدى الإجابتين المشكولتين.')
+ if(n===5&&!done&&[right,other].some(x=>cleanAnswer(x)===cleanAnswer(input)))return answer(input)
+ if(/^(التالي|كمل|استمر|بعدها)$/.test(q)&&!next.hidden)return next.click()
+ if(/ما فهمت|مو فاهم|ابسط|بسطها|تلميح/.test(q))return simplify()
+ if(/^(اعد|كرر|عيد|اعد الشرح)$/.test(q))return say(board.textContent)
+ if(/مثال (اخر|ثاني|جديد)/.test(q)&&n<5){n=5;step();return}
+ if(/كيف|اشرح|ليش|لماذا/.test(q)&&q.length<12&&!/\d/.test(q))return simplify()
+ if(n===5&&!done&&/^[\d.\/%+−-]+$/.test(q)&&/^[\d.\/%+−-]+$/.test(normalize(right)))return answer(input)
+ lastQuestion=input
+ const reply=explain(row,input)
+ get('smart').hidden=false
+ respond(reply||'السؤال يحتاج شرحًا إضافيًا. يمكنك تشغيل النموذج المحلي هنا أو اطلب تلميحًا.')
+ }
+ if(typeof MutationObserver!=='undefined')new MutationObserver(()=>{const msg=get('localReply').textContent;if(activeClass===teacher&&msg.startsWith('جواب آلي')&&!get('live').hidden)say(msg)}).observe(get('localReply'),{childList:true})
+}
 function classroom(host,row){
- activeFilm?.pause()
+ leaveClass();activeFilm?.pause()
  const [idea,question,...steps]=row.lines
- host.innerHTML='<div class="studio"><h2></h2><p></p><video controls playsinline preload="metadata"></video><small>فيديو تعليمي • ٤٠ ثانية • شرح مكتوب</small><button class="voice">تشغيل بصوت الجهاز</button><h3>جرّب بنفسك</h3><strong dir="auto"></strong><ol hidden></ol><button class="reveal">اعرض الحل خطوة بخطوة</button><h3>اسأل عن الدرس</h3><textarea maxlength="500" aria-label="اكتب سؤالك" placeholder="اكتب سؤالك أو مسألتك هنا دون بيانات شخصية"></textarea><button class="primary ask">اشرح لي</button><button class="example">اشرح المثال</button><p class="reply" aria-live="polite"></p><div class="ai" hidden><small>لسؤال مختلف يمكنك تحميل نموذج اختياري يعمل على جهازك (نحو ٨٠٠ م.ب. أول مرة، يُفضّل واي فاي). قد يخطئ، راجع النتيجة مع الشرح.</small><button>تشغيل النموذج المحلي والإجابة</button></div></div>'
+ host.innerHTML='<div class="studio"><h2></h2><div class="teacher"></div><p></p><video controls playsinline preload="metadata"></video><small>فيديو تعليمي • ٤٠ ثانية • شرح مكتوب</small><button class="voice">تشغيل بصوت الجهاز</button><h3>جرّب بنفسك</h3><strong dir="auto"></strong><ol hidden></ol><button class="reveal">اعرض الحل خطوة بخطوة</button><h3>اسأل عن الدرس</h3><textarea maxlength="500" aria-label="اكتب سؤالك" placeholder="اكتب سؤالك أو مسألتك هنا دون بيانات شخصية"></textarea><button class="primary ask">اشرح لي</button><button class="example">اشرح المثال</button><p class="reply" aria-live="polite"></p><div class="ai" hidden><small>لسؤال مختلف يمكنك تحميل نموذج اختياري يعمل على جهازك (نحو ٨٠٠ م.ب. أول مرة، يُفضّل واي فاي). قد يخطئ، راجع النتيجة مع الشرح.</small><button>تشغيل النموذج المحلي والإجابة</button></div></div>'
  const el=x=>host.querySelector(x)
  el('h2').textContent=row.title;el('p').textContent=idea;el('strong').textContent=question
- const video=el('video');activeFilm=video;video.src='media/'+row.id+'.mp4';video.setAttribute('aria-label',row.title)
+ const video=el('video');activeFilm=video;mountTeacher(el(".teacher"),row,video);video.onplay=leaveClass;video.src='media/'+row.id+'.mp4';video.setAttribute('aria-label',row.title)
  let spoken=-1,talking=false
  function stop(){if(talking)window.speechSynthesis?.cancel();talking=false;spoken=-1}
  function narrate(){
@@ -259,9 +451,9 @@ function buildSchool(){
  if(!visible.length)list.textContent='جرّب كلمة أقصر من عنوان الدرس.'
  Array.from(subjects.children).forEach((b,i)=>b.className=!q&&i===chosen?'primary':'')
  }
- names.slice(0,4).forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{chosen=i;filter.value='';$('room').hidden=true;activeFilm?.pause();$('backSchool').hidden=true;draw()};subjects.append(b)})
- filter.oninput=()=>{activeFilm?.pause();$('room').hidden=true;draw()}
- $('backSchool').onclick=()=>{activeFilm?.pause();$('room').hidden=true;$('backSchool').hidden=true;subjects.scrollIntoView()}
+ names.slice(0,4).forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{chosen=i;filter.value='';$('room').hidden=true;leaveClass();activeFilm?.pause();$('backSchool').hidden=true;draw()};subjects.append(b)})
+ filter.oninput=()=>{leaveClass();activeFilm?.pause();$('room').hidden=true;draw()}
+ $('backSchool').onclick=()=>{leaveClass();activeFilm?.pause();$('room').hidden=true;$('backSchool').hidden=true;subjects.scrollIntoView()}
  draw()
 }
 
@@ -279,7 +471,7 @@ names.forEach((name,s)=>{
  go.className='primary';go.textContent='حل تدريب الدرس'
  go.onclick=()=>run([{s,q}],title)
  const aid=document.createElement('div'),index=offset-1
- entry.ontoggle=()=>{if(entry.open&&!aid.children.length)classroom(aid,basics[index]);if(!entry.open)aid.querySelector('video')?.pause?.()}
+ entry.ontoggle=()=>{if(entry.open&&!aid.children.length)classroom(aid,basics[index]);if(!entry.open)leaveClass();if(!entry.open)aid.querySelector('video')?.pause?.()}
  entry.append(summary,desc,sample,go,aid);card.append(entry)
  cards[s][q]={entry,title,state}
  })
@@ -356,7 +548,7 @@ if(config){
  controls.innerHTML='<button id="preview" class="primary">موادي ودروسي</button><button id="tracking">متابعة ولي الأمر</button><button id="latest">فتح آخر درس تدرب عليه الطالب</button><p id="activity"></p><small>أنت تجرّب الدروس بحساب ولي الأمر. إجاباتك لا تُحفظ ولا تغيّر نتائج الطالب.</small>'
  gate.append(controls)
  function switchView(track){
- activeFilm?.pause()
+ leaveClass();activeFilm?.pause()
  for(const node of learning)node.hidden=track
  $('lesson').hidden=track||!started
  $('coach').hidden=track||!started||mode==='تشخيص'||queue.length===1
@@ -375,7 +567,7 @@ if(config){
  const header=document.querySelector('header')
  $('paths').after(header)
  buildSchool()
- gate.querySelector('p').textContent='الثاني المتوسط • دروس الفصل الأول'
+ gate.querySelector('p').textContent='الثاني المتوسط • افتح درسًا واختر «ابدأ الحصة معي»'
  
  $('status').textContent=(viewer?'ولي الأمر • معاينة ومتابعة':'جلسة الطالب')
  $('login').textContent='خروج';$('login').onclick=()=>A.signOut(auth).finally(()=>location.reload())
