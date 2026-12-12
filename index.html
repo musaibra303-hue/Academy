@@ -1,4 +1,16 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أكاديمية التمكين الأكاديمي</title><style>body{font:17px system-ui;background:#f1f5f9;color:#12354a;margin:0}header,main{padding:24px;max-width:900px;margin:auto}header{background:#12354a;color:white}button,select{font:inherit;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#12354a;margin:5px;cursor:pointer}button:hover{background:#dbeafe}section{background:white;border-radius:16px;padding:20px;margin:16px 0}progress{width:100%}a{color:#1764a0}textarea{width:95%;min-height:100px}</style><header><h1>أكاديمية التمكين الأكاديمي</h1>الثاني المتوسط • تأسيس للقدرات والتحصيلي • الإصدار 1.1</header><main><section><h2>اختر المسار</h2><div id="nav"></div></section><section id="lesson"></section><section><h2>التقرير الأسبوعي</h2><div id="report"></div><button onclick="download()">تصدير النتائج</button><button onclick="document.getElementById('restore').click()">استعادة نسخة</button><input hidden type="file" id="restore" accept=".json"><p>النتائج محفوظة في هذا المتصفح فقط. لا ترسل بيانات شخصية.</p></section><section><h2>المدرس الذكي</h2><p>انسخ التعليمات إلى حساب الطالب في ChatGPT. لا يوجد ربط API مدفوع.</p><textarea id="prompt" readonly></textarea><button onclick="document.getElementById('prompt').select();document.execCommand('copy')">نسخ التعليمات</button><a href="https://chatgpt.com" target="_blank" rel="noopener">فتح ChatGPT</a></section></main><script>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>أكاديمية التمكين الأكاديمي</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f2f6f7;color:#123649;font:17px/1.8 system-ui;max-width:1020px;padding:16px}header,section,details{padding:clamp(16px,3vw,32px);background:white;border-radius:20px;margin-bottom:16px}header{background:linear-gradient(110deg,#087769,#102e48);color:white}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:22px}button,a,select{display:inline-block;font:inherit;color:#134454;background:#edf5f6;border:1px solid #cde1e3;padding:9px 15px;margin:4px;border-radius:12px;cursor:pointer;text-decoration:none}button:hover,a:hover,.primary{background:#086b60;color:white}button:disabled{opacity:.72;cursor:default}#nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}#answers button{display:block;width:100%;margin:8px 0;text-align:start}progress,textarea{width:100%;accent-color:#078273}textarea{height:120px;font:inherit}summary{cursor:pointer;font-weight:bold}small{display:block}#feedback{background:#e9f6ef;padding:14px;border-radius:12px}#feedback:empty{display:none}article{padding:10px;border-bottom:1px solid #dde7eb}input{max-width:100%}
+</style>
+<header>الثاني المتوسط السعودي　 /　 تعلّم ذاتي<h1>أكاديمية التمكين الأكاديمي</h1>
+<button id="start">ابدأ التشخيص الشامل</button><button id="review">راجع أخطائي</button><button id="login" hidden>الدخول بحساب Google</button>
+<small id="status">جلسة محلية • النتائج محفوظة في هذا المتصفح ويمكن لمستخدميه رؤيتها.</small></header>
+<section id="paths"><h2>اختر تدريبًا قصيرًا</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://ien.edu.sa/" target="_blank" rel="noopener">بوابة عين للكتب المدرسية ↗</a><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
+<section id="lesson" tabindex="-1"><small id="step"></small><progress id="bar"></progress><h2 id="question" dir="auto"></h2><div id="answers"></div><button id="hint">تلميح المدرّس</button><div id="feedback" aria-live="polite"></div><button class="primary" hidden id="next">التالي</button></section>
+<details id="parent"><summary>متابعة ولي الأمر • آخر ٧ أيام</summary><p>النسبة من جميع المحاولات، بما فيها التكرار. المراجعة تعتمد آخر إجابة لكل سؤال.</p><div id="report"></div>
+<div id="backup"><button id="download">تصدير النتائج الخاصة</button><label>استعادة نسخة <input type="file" id="restore" accept=".json"></label></div></details>
+<details><summary>المدرّس الذكي • شرح إضافي</summary>التلميحات والتوصيات محلية. لشرح حواري انسخ الطلب إلى ChatGPT بإشراف ولي الأمر، واحذف أي معلومات شخصية من صفحة الكتاب.<textarea id="prompt" readonly></textarea><button id="copy">نسخ الطلب</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">فتح ChatGPT ↗</a></details>
+<script>
 const names=['الرياضيات','العلوم','الإنجليزية','لغتي الخالدة','القدرات الكمية','القدرات اللفظية','التفكير والاستنتاج','التأسيس للتحصيلي'];
 const bank=[
 [['احسب ٣/٤ + ١/٤',['١','٢/٨','٣/٨'],0,'نجمع البسطين عندما يتساوى المقام.'],['حل 3x=18',['3','6','9'],1,'اقسم الطرفين على 3.'],['جذر 81',['8','9','7'],1,'9 × 9 = 81.']],
@@ -9,5 +21,129 @@ const bank=[
 [['قلم : كتابة :: فرشاة : ؟',['رسم','قراءة','مشي'],0,'العلاقة بين الأداة واستخدامها.'],['مرادف دقيق',['متقن','مهمل','بعيد'],0,'دقيق بمعنى متقن في هذا السياق.']],
 [['كل القطط ثدييات. لولو قطة. إذن؟',['لولو ثديية','كل الثدييات قطط','لا يمكن الاستنتاج'],0,'النتيجة تتبع المقدمتين.'],['ما أفضل دليل على أثر الضوء في نمو النبات؟',['رأي صديق','تجربة تضبط بقية العوامل','صورة واحدة'],1,'التجربة المضبوطة تعزل العامل المدروس.']],
 [['وحدة قياس القوة',['نيوتن','متر','ثانية'],0,'النيوتن وحدة القوة.'],['الماء يتكون من',['هيدروجين وأكسجين','نيتروجين فقط','كربون فقط'],0,'الصيغة H2O.']]
-];let log=[];try{log=JSON.parse(localStorage.getItem('academy-log')||'[]')}catch{};let s=0,q=0,locked=false;const el=id=>document.getElementById(id);function save(){localStorage.setItem('academy-log',JSON.stringify(log));report()}function show(){locked=false;const a=bank[s][q];el('lesson').replaceChildren();let h=document.createElement('h2');h.textContent=names[s];el('lesson').append(h);let p=document.createElement('p');p.textContent=a[0];el('lesson').append(p);a[1].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(locked)return;locked=true;log.push({s,q,correct:i===a[2],date:new Date().toISOString()});save();let f=document.createElement('p');f.textContent=(i===a[2]?'صحيح. ':'راجع الحل. ')+a[3];el('lesson').append(f);let n=document.createElement('button');n.textContent='السؤال التالي';n.onclick=()=>{q=(q+1)%bank[s].length;show()};el('lesson').append(n)};el('lesson').append(b)});el('prompt').value='أنت مدرس خصوصي لطالب 14 سنة في الثاني المتوسط السعودي. المسار: '+names[s]+'. اعتمد الكتاب الرسمي الذي يرفعه الطالب. ابدأ بتشخيص الفجوات، اشرح تدريجياً، اسأل سؤالاً واحداً وانتظر الإجابة، درّب التفكير والاستنتاج والقدرات، ولا تعط الحل قبل المحاولة. سجل الأداء الفعلي وقدم تقريراً أسبوعياً.'}
-function report(){el('report').replaceChildren();names.forEach((n,i)=>{let a=log.filter(x=>x.s===i&&Date.now()-Date.parse(x.date)<604800000);let p=document.createElement('p');p.textContent=n+': '+(a.length?Math.round(100*a.filter(x=>x.correct).length/a.length)+'% من '+a.length+' محاولة':'لم يقيم');el('report').append(p)})}function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log)],{type:'application/json'}));a.download='academy-results.json';a.click();URL.revokeObjectURL(a.href)}el('restore').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(x=>Number.isInteger(x.s)&&x.s>=0&&x.s<8&&typeof x.correct==='boolean'&&Number.isFinite(Date.parse(x.date))))throw Error();log=a;save()}catch{alert('ملف غير صالح')}};names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{s=i;q=0;show()};el('nav').append(b)});show();report();</script></html>
+];
+const hints=['اكتب المعطيات وحدّد العملية قبل الحساب.','استبعد الخيارات التي تخالف تعريف المفهوم.','Look for the subject and time words.','اقرأ الجملة وحدّد وظيفة كل كلمة.','حوّل النسبة إلى كسر أو ابحث عن نمط.','صِف العلاقة بكلمتين قبل الاختيار.','افصل ما نعرفه عمّا نفترضه.','حدّد الكمية المطلوبة ووحدتها.']
+const additions=[
+['مثلث قائم ضلعاه القائمان ٦ و٨ سم. كم طول الوتر؟','١٠|١٤|١٢',0,'مربع الوتر = ٣٦ + ٦٤ = ١٠٠، فجذره ١٠ سم.'],
+['سعر ٣ دفاتر ١٢ ريالًا. كم ثمن ٥ بالسعر نفسه؟','١٥|٢٠|٢٤',1,'الدفتر بأربعة ريالات. اضرب ٤ في ٥.'],
+['أيّها مخلوط متجانس؟','رمل وماء|زيت وماء|ملح مذاب تمامًا في الماء',2,'يتوزع الملح المذاب بانتظام في المحلول.'],
+['كتلة جسم ٦٠ غ وحجمه ٢٠ سم³. ما كثافته بالغرام لكل سم³؟','٣|٤٠|٨٠',0,'الكثافة تساوي الكتلة مقسومة على الحجم.'],
+['Yesterday we ___ a museum.','visit|visited|visiting',1,'Yesterday signals the past. Add -ed to visit.'],
+['There ___ two books on the desk.','is|am|are',2,'Two books is plural. Use are.'],
+['ما نائب الفاعل في جملة كُتِبَ الدرسُ؟','الدرسُ|كُتِبَ|ضمير مستتر',0,'الفعل مبني للمجهول، فارتفع الدرس نائبًا عن الفاعل.'],
+['أي الكلمات ظرف زمان في جملة سافرت صباحًا إلى جدة؟','جدة|صباحًا|إلى',1,'اسأل متى سافرت لتحديد ظرف الزمان.'],
+['بعد خصم ٢٠٪ من ١٥٠ ريالًا، كم تدفع؟','٣٠|١٣٠|١٢٠',2,'الخصم ٣٠، اطرحه من السعر الأصلي.'],
+['متوسط ثلاثة أعداد ٨ ومجموع اثنين ١٤. ما الثالث؟','١٠|٦|٢٢',0,'المجموع ٢٤، اطرح ١٤.'],
+['ليل ونهار مثل','قمر ونور|قرب وبعد|سحب ومطر',1,'العلاقة تضاد.'],
+['قرأ النص بتأنٍّ. ما معنى بتأنٍّ؟','بغضب|بسرعة|بتمهّل',2,'التأني هو ترك العجلة.'],
+['خالد أطول من عمر وعمر أطول من علي. من الأقصر؟','عمر|علي|خالد',1,'رتّب الأسماء من الأطول إلى الأقصر.'],
+['بعض القراء رياضيون. هل كل القراء رياضيون بالضرورة؟','نعم|لا يوجد قراء|لا يلزم',2,'الحكم على بعض الأفراد لا يكفي للتعميم.'],
+['قطع جسم ١٢٠ مترًا في ٢٠ ثانية. ما متوسط سرعته بالمتر لكل ثانية؟','٦|١٠٠|٢٤٠٠',0,'اقسم المسافة على الزمن.'],
+['أي تغير كيميائي؟','ذوبان الثلج|صدأ الحديد|تقطيع الورق',1,'ينتج عن الصدأ مركب جديد.']]
+additions.forEach(([p,a,c,e],i)=>bank[Math.floor(i/2)].push([p,a.split('|'),c,e]))
+
+const config=null
+const $=id=>document.getElementById(id), all=bank.flatMap((a,s)=>a.map((_,q)=>({s,q})))
+function clean(a){
+ if(!Array.isArray(a)||a.length>20000)throw Error()
+ return a.map(({s,q,date,correct})=>{
+ if(!Number.isInteger(s)||!Number.isInteger(q)||!bank[s]?.[q]||typeof correct!='boolean'||typeof date!='string'||!Number.isFinite(Date.parse(date))||Date.parse(date)>Date.now()+60000)throw Error()
+ return {s,q,date:new Date(date).toISOString(),correct}
+ }).sort((a,b)=>a.date.localeCompare(b.date))
+}
+let log=[],queue=[],pos,score,mode,locked,cloud=null,viewer=false
+if(!config)try{log=clean(JSON.parse(localStorage.getItem('academy-log')||'[]'))}catch{$('status').textContent='تعذرت قراءة السجل المحلي.'}
+function missed(){return all.filter(({s,q})=>log.findLast(x=>x.s===s&&x.q===q)?.correct===false)}
+function run(list,label){
+ if(viewer)return
+ if(!list.length){alert('لا توجد إجابات خاطئة للمراجعة حتى الآن.');return}
+ queue=list;pos=score=0;mode=label;show();$('lesson').focus()
+}
+function show(){
+ locked=false
+ const {s,q}=queue[pos], [p,a,c,e]=bank[s][q]
+ $('step').textContent=mode+' • '+names[s]+' • '+(pos+1)+' من '+queue.length
+ $('bar').max=queue.length;$('bar').value=pos
+ $('question').textContent=p;$('answers').replaceChildren();$('feedback').textContent=''
+ $('next').hidden=true;$('hint').hidden=mode==='تشخيص'
+ $('hint').onclick=()=>{$('feedback').textContent=hints[s]}
+ $('prompt').value='درّبني في '+names[s]+' للثاني المتوسط السعودي على مهارة هذا السؤال: '+p+' اطلب صفحة الكتاب للتحقق من المنهج. اشرح بمثال مختلف ثم اسألني سؤالًا واحدًا وانتظر إجابتي قبل التصحيح.'
+ a.forEach((v,i)=>{
+ let b=document.createElement('button');b.textContent=v;b.dir='auto'
+ b.onclick=()=>{
+ if(locked||viewer)return
+ locked=true
+ for(let el of $('answers').children)el.disabled=true
+ const correct=i===c
+ score+=Number(correct);$('bar').value=pos+1
+ log.push({s,q,correct,date:new Date().toISOString()})
+ $('feedback').textContent=(correct?'أحسنت. ':'الإجابة الصحيحة هي '+a[c]+'. ')+e
+ $('hint').hidden=true;$('next').hidden=false;$('next').textContent=pos+1===queue.length?'عرض النتيجة':'السؤال التالي'
+ save();report()
+ };$('answers').append(b)
+ })
+}
+function save(){
+ if(cloud){cloud(log.at(-1)).catch(()=>{$('status').textContent='تعذرت المزامنة. قد تفقد آخر إجابة عند الخروج.'});return}
+ try{localStorage.setItem('academy-log',JSON.stringify(log))}catch{$('status').textContent='تعذر الحفظ. صدّر نسخة قبل الخروج.'}
+}
+$('next').onclick=()=>{
+ if(!locked||pos>=queue.length)return
+ if(++pos<queue.length)return show()
+ $('step').textContent=mode;$('answers').replaceChildren();$('next').hidden=true
+ $('question').textContent='أجبت بشكل صحيح عن '+score+' من '+queue.length
+ $('feedback').textContent=missed().length?'ابدأ بمراجعة '+names[missed()[0].s]+'، ثم أعد حل الأسئلة التي أخطأت فيها.':'أنهيت الجولة. اختر مسارًا جديدًا للتدريب.'
+}
+function report(){
+ const week=log.filter(x=>Date.now()-Date.parse(x.date)<604800000)
+ $('report').replaceChildren()
+ names.forEach((n,s)=>{
+ const rows=week.filter(x=>x.s===s),ok=rows.filter(x=>x.correct).length,m=missed().filter(x=>x.s===s)
+ let item=document.createElement('article')
+ item.textContent=n+' • '+(rows.length?Math.round(ok*100/rows.length)+'٪ ('+ok+' من '+rows.length+')':'لم يُقيّم هذا الأسبوع')
+ if(m.length){let note=document.createElement('small');note.textContent='للمراجعة من السجل الكامل — '+m.map(x=>bank[s][x.q][0]).join(' / ');item.append(note)}
+ $('report').append(item)
+ })
+}
+names.forEach((n,s)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>run(all.filter(x=>x.s===s),'تدريب');$('nav').append(b)})
+$('start').onclick=()=>run([0,1].flatMap(q=>names.map((_,s)=>({s,q}))),'تشخيص')
+$('review').onclick=()=>run(missed(),'مراجعة')
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy').textContent='تم النسخ'}catch{$('prompt').select();document.execCommand('copy')}}
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log)],{type:'application/json'}));a.download='academy-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f||cloud)return;if(f.size>3000000)throw Error();let rows=clean(JSON.parse(await f.text()));if(confirm('استبدال السجل المحلي بـ '+rows.length+' محاولة؟')){log=rows;save();report();$('nav').firstChild.click()}}catch{alert('ملف غير صالح')}finally{e.target.value=''}}
+report();queue=all.filter(x=>!x.s);pos=score=0;mode='تدريب';show()
+
+// Set only the public Firebase web app configuration after deploying access rules.
+if(config){
+ const gate=document.createElement('section')
+ document.body.prepend(gate)
+ for(const node of document.querySelectorAll('body>header,body>section:not(:first-child),body>details'))node.hidden=true
+ gate.append($('login'),$('status'));$('login').hidden=false
+ $('status').textContent='الدخول للحسابات المعتمدة فقط'
+ $('login').onclick=async()=>{
+ $('login').disabled=true
+ let auth,A
+ try{
+ const url='https://www.gstatic.com/firebasejs/11.10.0/'
+ const [F,Auth,D]=await Promise.all(['app','auth','firestore'].map(x=>import(url+'firebase-'+x+'.js')))
+ A=Auth
+ const app=F.initializeApp(config),db=D.getFirestore(app)
+ auth=A.getAuth(app);await A.setPersistence(auth,A.inMemoryPersistence)
+ const {user}=await A.signInWithPopup(auth,new A.GoogleAuthProvider())
+ const member=(await D.getDoc(D.doc(db,'members',user.uid))).data()
+ if(!member||!['parent','student'].includes(member.role))throw Error()
+ const ref=D.collection(db,'learners',member.learner,'attempts')
+ const records=await D.getDocs(D.query(ref,D.orderBy('date','desc'),D.limit(5000)))
+ log=clean(records.docs.map(d=>({...d.data(),date:d.data().date.toDate().toISOString()})))
+ viewer=member.role==='parent'
+ cloud=x=>D.addDoc(ref,{...x,date:D.serverTimestamp()})
+ $('backup').hidden=true;$('parent').hidden=!viewer;$('parent').open=viewer
+ if(!viewer){for(const node of document.querySelectorAll('header,section,details:not(#parent)'))node.hidden=false;report();$('nav').firstChild.click()}
+ else report()
+ $('status').textContent=(viewer?'ولي الأمر • أعد الدخول لتحديث التقرير':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
+ $('login').textContent='خروج';$('login').onclick=()=>A.signOut(auth).finally(()=>location.reload())
+ }catch{if(auth)await A.signOut(auth).catch(()=>{});$('status').textContent='تعذر الدخول. تحقق من اعتماد الحساب والاتصال.'}
+ finally{$('login').disabled=false}
+ }
+}
+</script></html>
