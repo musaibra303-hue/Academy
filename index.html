@@ -6,6 +6,7 @@
 <button id="start">ابدأ التشخيص الشامل</button><button id="review">راجع أخطائي</button><button id="login" hidden>الدخول بحساب Google</button>
 <small id="status">جلسة محلية • النتائج محفوظة في هذا المتصفح ويمكن لمستخدميه رؤيتها.</small></header>
 <section id="paths"><h2>اختر تدريبًا قصيرًا</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://ien.edu.sa/" target="_blank" rel="noopener">بوابة عين للكتب المدرسية ↗</a><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
+<section id="coach"><h2>المدرّس الذكي • تدريب موجّه</h2><p id="tip"></p><button id="extra">مثال تدريبي جديد</button><div id="example" aria-live="polite"></div><small>أمثلة مساعدة لا تدخل في درجات التقرير. اختر المسار لتغيير موضوع التدريب.</small></section>
 <section id="lesson" tabindex="-1"><small id="step"></small><progress id="bar"></progress><h2 id="question" dir="auto"></h2><div id="answers"></div><button id="hint">تلميح المدرّس</button><div id="feedback" aria-live="polite"></div><button class="primary" hidden id="next">التالي</button></section>
 <details id="parent"><summary>متابعة ولي الأمر • آخر ٧ أيام</summary><p>النسبة من جميع المحاولات، بما فيها التكرار. المراجعة تعتمد آخر إجابة لكل سؤال.</p><div id="report"></div>
 <div id="backup"><button id="download">تصدير النتائج الخاصة</button><label>استعادة نسخة <input type="file" id="restore" accept=".json"></label></div></details>
@@ -59,9 +60,42 @@ function run(list,label){
  if(!list.length){alert('لا توجد إجابات خاطئة للمراجعة حتى الآن.');return}
  queue=list;pos=score=0;mode=label;show();$('lesson').focus()
 }
+const coaching=[
+ ['التناسب','اقسم السعر على الكمية أولًا، ثم اضرب سعر الوحدة في الكمية المطلوبة.'],
+ ['الكثافة','إذا تضاعفت الكتلة وثبت الحجم تضاعفت الكثافة. اقسم الكتلة بالغرام على الحجم بالسم³.'],
+ ['الزمن','ابحث عن yesterday للماضي وevery day للمضارع. راقب الفاعل المفرد عند اختيار الفعل.'],
+ ['الفاعل ونائب الفاعل','في جملة فتحَ الحارسُ البابَ نعرف من فتحه. في فُتِحَ البابُ حلّ الباب محل الفاعل.'],
+ ['النسبة المئوية','لإيجاد ١٠٪ اقسم على عشرة. ضاعف الناتج لإيجاد ٢٠٪.'],
+ ['التناظر','كوّن جملة تجمع الكلمتين ثم جرّب الجملة نفسها على الخيارات.'],
+ ['ترتيب المعطيات','رسم ترتيب الأشخاص يساعدك على استخلاص النتيجة دون افتراض إضافي.'],
+ ['متوسط السرعة','اقسم المسافة الكلية على الزمن الكلي. طابق الوحدات قبل الحساب.']
+]
+function coach(s){
+ const [topic,lesson]=coaching[s]
+ $('tip').textContent=topic+' — '+lesson
+ $('example').replaceChildren()
+ $('extra').onclick=()=>{
+ const n=3+Math.floor(Math.random()*9),k=n%2
+ const [p,a,w,why]=[
+ ['ثمن دفترين '+2*n+' ريالًا. ما ثمن ٤ دفاتر؟',4*n,3*n,'سعر الواحد '+n+' ريالات.'],
+ ['كتلة '+5*n+' غ وحجم ٥ سم³. كم الكثافة؟',n,5*n,'اقسم الكتلة على ٥.'],
+ k?['She ___ tennis every day.','plays','play','Use plays with she in the simple present.']:['They ___ yesterday.','walked','walk','Yesterday indicates the past.'],
+ k?['ما نائب الفاعل في كُسِرَ الزجاجُ؟','الزجاج','كُسر','الزجاج اسم مرفوع بعد فعل مبني للمجهول.']:['مَن الفاعل في كتبَ أحمدُ رسالةً؟','أحمد','رسالة','أحمد هو من كتب.'],
+ ['كم تساوي ٢٠٪ من '+10*n+'؟',2*n,n,'عشرة بالمئة تساوي '+n+'، فضعّفها.'],
+ k?['مفتاح وقفل مثل كلمة مرور و…','حساب','لوحة','كلاهما يتيح الدخول.']:['طائر وعش مثل نحلة و…','خلية','عسل','العلاقة بين الكائن ومسكنه.'],
+ ['عدد أكبر من '+n+' وأصغر من '+(n+2)+'، ما هو؟',n+1,n+2,'الحد الأعلى غير مشمول.'],
+ ['مسافة '+6*n+' متر في ٦ ثوانٍ. كم مترًا في الثانية؟',n,n+6,'اقسم المسافة على ستة.']
+ ][s]
+ const box=$('example');box.textContent=p+' '
+ for(const value of Math.random()<.5?[a,w]:[w,a]){
+ let b=document.createElement('button');b.textContent=value;b.onclick=()=>{box.textContent=p+' — '+(value===a?'صحيح! ':'راجع الحل. الإجابة '+a+'. ')+why};box.append(b)
+ }
+ }
+}
 function show(){
  locked=false
  const {s,q}=queue[pos], [p,a,c,e]=bank[s][q]
+ $('coach').hidden=mode==='تشخيص';coach(s)
  $('step').textContent=mode+' • '+names[s]+' • '+(pos+1)+' من '+queue.length
  $('bar').max=queue.length;$('bar').value=pos
  $('question').textContent=p;$('answers').replaceChildren();$('feedback').textContent=''
