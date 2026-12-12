@@ -56,7 +56,6 @@ let log=[],queue=[],pos,score,mode,locked,cloud=null,viewer=false
 if(!config)try{log=clean(JSON.parse(localStorage.getItem('academy-log')||'[]'))}catch{$('status').textContent='تعذرت قراءة السجل المحلي.'}
 function missed(){return all.filter(({s,q})=>log.findLast(x=>x.s===s&&x.q===q)?.correct===false)}
 function run(list,label){
- if(viewer)return
  if(!list.length){alert('لا توجد إجابات خاطئة للمراجعة حتى الآن.');return}
  queue=list;pos=score=0;mode=label;show();$('lesson').focus()
 }
@@ -105,19 +104,20 @@ function show(){
  a.forEach((v,i)=>{
  let b=document.createElement('button');b.textContent=v;b.dir='auto'
  b.onclick=()=>{
- if(locked||viewer)return
+ if(locked)return
  locked=true
  for(let el of $('answers').children)el.disabled=true
  const correct=i===c
  score+=Number(correct);$('bar').value=pos+1
- log.push({s,q,correct,date:new Date().toISOString()})
+ if(!viewer)log.push({s,q,correct,date:new Date().toISOString()})
  $('feedback').textContent=(correct?'أحسنت. ':'الإجابة الصحيحة هي '+a[c]+'. ')+e
  $('hint').hidden=true;$('next').hidden=false;$('next').textContent=pos+1===queue.length?'عرض النتيجة':'السؤال التالي'
- save();report()
+ if(!viewer){save();report()}
  };$('answers').append(b)
  })
 }
 function save(){
+ if(viewer)return
  if(cloud){cloud(log.at(-1)).catch(()=>{$('status').textContent='تعذرت المزامنة. قد تفقد آخر إجابة عند الخروج.'});return}
  try{localStorage.setItem('academy-log',JSON.stringify(log))}catch{$('status').textContent='تعذر الحفظ. صدّر نسخة قبل الخروج.'}
 }
@@ -126,9 +126,15 @@ $('next').onclick=()=>{
  if(++pos<queue.length)return show()
  $('step').textContent=mode;$('answers').replaceChildren();$('next').hidden=true
  $('question').textContent='أجبت بشكل صحيح عن '+score+' من '+queue.length
+ if(viewer){$('feedback').textContent='هذه نتيجة تجربتك فقط. لم تتغيّر درجات الطالب.';return}
  $('feedback').textContent=missed().length?'ابدأ بمراجعة '+names[missed()[0].s]+'، ثم أعد حل الأسئلة التي أخطأت فيها.':'أنهيت الجولة. اختر مسارًا جديدًا للتدريب.'
 }
 function report(){
+ if(viewer && $('activity')){
+ const last=log.at(-1)
+ $('activity').textContent=last?'آخر إجابة للطالب • '+names[last.s]+' • '+new Date(last.date).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'})+' — '+bank[last.s][last.q][0]+(last.correct?' ✓ صحيحة':' • تحتاج مراجعة'):'لم يُسجّل الطالب أي إجابة بعد. يمكنك تجربة أي مسار.'
+ $('latest').hidden=!last
+ }
  const week=log.filter(x=>Date.now()-Date.parse(x.date)<604800000)
  $('report').replaceChildren()
  names.forEach((n,s)=>{
@@ -144,7 +150,7 @@ $('start').onclick=()=>run([0,1].flatMap(q=>names.map((_,s)=>({s,q}))),'تشخي
 $('review').onclick=()=>run(missed(),'مراجعة')
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy').textContent='تم النسخ'}catch{$('prompt').select();document.execCommand('copy')}}
 $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log)],{type:'application/json'}));a.download='academy-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f||cloud)return;if(f.size>3000000)throw Error();let rows=clean(JSON.parse(await f.text()));if(confirm('استبدال السجل المحلي بـ '+rows.length+' محاولة؟')){log=rows;save();report();$('nav').firstChild.click()}}catch{alert('ملف غير صالح')}finally{e.target.value=''}}
+$('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f||viewer||cloud)return;if(f.size>3000000)throw Error();let rows=clean(JSON.parse(await f.text()));if(confirm('استبدال السجل المحلي بـ '+rows.length+' محاولة؟')){log=rows;save();report();$('nav').firstChild.click()}}catch{alert('ملف غير صالح')}finally{e.target.value=''}}
 report();queue=all.filter(x=>!x.s);pos=score=0;mode='تدريب';show()
 
 // Set only the public Firebase web app configuration after deploying access rules.
@@ -172,11 +178,32 @@ if(config){
  if(viewer)D.onSnapshot(D.query(ref,D.orderBy('date','desc'),D.limit(5000)),snap=>{
  log=clean(snap.docs.map(d=>({...d.data(),date:d.data().date.toDate().toISOString()})));report()
  },()=>{$('status').textContent='توقفت المزامنة. أعد الدخول.'})
- cloud=x=>D.addDoc(ref,{...x,date:D.serverTimestamp()})
+ cloud=viewer?null:x=>D.addDoc(ref,{...x,date:D.serverTimestamp()})
  $('backup').hidden=!viewer;$('restore').parentElement.hidden=true;$('parent').hidden=!viewer;$('parent').open=viewer
- if(!viewer){for(const node of document.querySelectorAll('header,section,details:not(#parent)'))node.hidden=false;report();$('nav').firstChild.click()}
- else report()
- $('status').textContent=(viewer?'ولي الأمر • متابعة مباشرة':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
+ const learning=[...document.querySelectorAll('header,section,details:not(#parent)')].filter(n=>n!==gate)
+ for(const node of learning)node.hidden=false
+ if(viewer){
+ const controls=document.createElement('div')
+ controls.innerHTML='<button id="preview" class="primary">شاشة الطالب</button><button id="tracking">متابعة ولي الأمر</button><button id="latest">فتح آخر سؤال</button><p id="activity"></p><small>أنت تجرّب الدروس بحساب ولي الأمر. إجاباتك لا تُحفظ ولا تغيّر نتائج الطالب.</small>'
+ gate.append(controls)
+ function switchView(track){
+ for(const node of learning)node.hidden=track
+ $('coach').hidden=track||mode==='تشخيص'
+ $('parent').hidden=!track
+ $('parent').open=track
+ $('tracking').className=track?'primary':''
+ $('preview').className=track?'':'primary'
+ }
+ $('tracking').onclick=()=>switchView(true)
+ $('preview').onclick=()=>switchView(false)
+ $('latest').onclick=()=>{const last=log.at(-1);if(last){switchView(false);run([last],'آخر سؤال أجاب عنه الطالب')}}
+ switchView(false)
+ }
+ report()
+ const recent=log.at(-1)
+ if(viewer&&recent){queue=[recent];mode='آخر سؤال أجاب عنه الطالب';pos=score=0;show()}
+ else show()
+ $('status').textContent=(viewer?'ولي الأمر • معاينة ومتابعة':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
  $('login').textContent='خروج';$('login').onclick=()=>A.signOut(auth).finally(()=>location.reload())
  }catch{if(auth)await A.signOut(auth).catch(()=>{});$('status').textContent='تعذر الدخول. استخدم الحساب المعتمد واسمح بالنوافذ المنبثقة. '}
  finally{$('login').disabled=false}
