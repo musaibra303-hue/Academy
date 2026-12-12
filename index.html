@@ -42,7 +42,7 @@ const additions=[
 ['أي تغير كيميائي؟','ذوبان الثلج|صدأ الحديد|تقطيع الورق',1,'ينتج عن الصدأ مركب جديد.']]
 additions.forEach(([p,a,c,e],i)=>bank[Math.floor(i/2)].push([p,a.split('|'),c,e]))
 
-const config=null
+const config={apiKey:'AIzaSyCGwPtyyfAwvmeez7S6zExbMcCp0YC8WPs',authDomain:'academy-learning-92876.firebaseapp.com',projectId:'academy-learning-92876',appId:'1:713582132812:web:cce7bb077f6d33caf27ee9'}
 const $=id=>document.getElementById(id), all=bank.flatMap((a,s)=>a.map((_,q)=>({s,q})))
 function clean(a){
  if(!Array.isArray(a)||a.length>20000)throw Error()
@@ -118,31 +118,33 @@ if(config){
  const gate=document.createElement('section')
  document.body.prepend(gate)
  for(const node of document.querySelectorAll('body>header,body>section:not(:first-child),body>details'))node.hidden=true
- gate.append($('login'),$('status'));$('login').hidden=false
+ gate.innerHTML='<h1>أكاديمية التمكين الأكاديمي</h1><p>الثاني المتوسط السعودي • مساحة الطالب وولي الأمر</p>';gate.append($('login'),$('status'));$('login').hidden=false
  $('status').textContent='الدخول للحسابات المعتمدة فقط'
+ const pack=Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+x+'.js')))
+ pack.catch(()=>{$('status').textContent='تعذر تحميل خدمة الدخول. أعد تحميل الصفحة.'})
  $('login').onclick=async()=>{
  $('login').disabled=true
  let auth,A
  try{
- const url='https://www.gstatic.com/firebasejs/11.10.0/'
- const [F,Auth,D]=await Promise.all(['app','auth','firestore'].map(x=>import(url+'firebase-'+x+'.js')))
+ const [F,Auth,D]=await pack
  A=Auth
  const app=F.initializeApp(config),db=D.getFirestore(app)
  auth=A.getAuth(app);await A.setPersistence(auth,A.inMemoryPersistence)
  const {user}=await A.signInWithPopup(auth,new A.GoogleAuthProvider())
- const member=(await D.getDoc(D.doc(db,'members',user.uid))).data()
- if(!member||!['parent','student'].includes(member.role))throw Error()
- const ref=D.collection(db,'learners',member.learner,'attempts')
- const records=await D.getDocs(D.query(ref,D.orderBy('date','desc'),D.limit(5000)))
+ try{await D.getDocFromServer(D.doc(db,'roles','parent'));viewer=true}catch(e){if(e.code!=='permission-denied')throw e;viewer=false}
+ const ref=D.collection(db,'learners','primary','attempts')
+ const records=await D.getDocsFromServer(D.query(ref,D.orderBy('date','desc'),D.limit(5000)))
  log=clean(records.docs.map(d=>({...d.data(),date:d.data().date.toDate().toISOString()})))
- viewer=member.role==='parent'
+ if(viewer)D.onSnapshot(D.query(ref,D.orderBy('date','desc'),D.limit(5000)),snap=>{
+ log=clean(snap.docs.map(d=>({...d.data(),date:d.data().date.toDate().toISOString()})));report()
+ },()=>{$('status').textContent='توقفت المزامنة. أعد الدخول.'})
  cloud=x=>D.addDoc(ref,{...x,date:D.serverTimestamp()})
- $('backup').hidden=true;$('parent').hidden=!viewer;$('parent').open=viewer
+ $('backup').hidden=!viewer;$('restore').parentElement.hidden=true;$('parent').hidden=!viewer;$('parent').open=viewer
  if(!viewer){for(const node of document.querySelectorAll('header,section,details:not(#parent)'))node.hidden=false;report();$('nav').firstChild.click()}
  else report()
- $('status').textContent=(viewer?'ولي الأمر • أعد الدخول لتحديث التقرير':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
+ $('status').textContent=(viewer?'ولي الأمر • متابعة مباشرة':'جلسة الطالب')+' • آخر ٥٠٠٠ محاولة'
  $('login').textContent='خروج';$('login').onclick=()=>A.signOut(auth).finally(()=>location.reload())
- }catch{if(auth)await A.signOut(auth).catch(()=>{});$('status').textContent='تعذر الدخول. تحقق من اعتماد الحساب والاتصال.'}
+ }catch{if(auth)await A.signOut(auth).catch(()=>{});$('status').textContent='تعذر الدخول. استخدم الحساب المعتمد واسمح بالنوافذ المنبثقة. '}
  finally{$('login').disabled=false}
  }
 }
