@@ -59,6 +59,12 @@ async function run(){
  await g('.geminiOpen').onclick()
  assert(g('.geminiPrompt').selected)
  assert(g('.geminiStatus').textContent.includes('يدويًا'))
+ const copiedBefore=copied.length,openedBefore=opened.length
+ assert(M.prepareQuestion(host,'سؤال جديد من الحصة'))
+ assert(g('.geminiBox').open)
+ assert(g('.geminiPrompt').value.includes('سؤال جديد من الحصة'))
+ assert.equal(copied.length,copiedBefore);assert.equal(opened.length,openedBefore)
+ assert.equal(M.prepareQuestion(host,''),false)
  console.log('44 lesson mappings, player lifecycle, embed policy, Gemini copy/open and clipboard fallback passed')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

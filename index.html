@@ -353,12 +353,12 @@ function reasoning(row){
  const i=curriculum.findIndex(x=>x.id===row.id)
  return i>=0?lessonReasons[i]:baseReasons[Number(row.id)]
 }
-function mountTeacher(panel,row,video){
+function mountTeacher(panel,row,video,mediaHost){
  const get=k=>panel.querySelector('.'+k)
  const [question,right,other,hint]=checkpoint(row)
  const checkIndex=curriculum.findIndex(r=>r.id===row.id)
  const subject=checkIndex>=0?names[row.subject]:names[all[Number(row.id)].s]
- panel.innerHTML='<div class="classHead"><b class="role"></b><button class="begin primary">ابدأ الشرح</button></div><div class="live" hidden><p class="stage"></p><div class="worked"><h3>الفكرة التي نحتاجها</h3><p class="idea"></p><h3>المثال الذي سنفهمه</h3><p class="problem" dir="auto"></p><h3>نفكّر قبل الإجابة</h3><textarea class="prediction" maxlength="300" aria-label="توقعك قبل الحل" placeholder="ما المطلوب؟ ماذا تعرف؟ اكتب توقعك إن أردت"></textarea><ol class="ledger"></ol><div class="visual"></div><div class="whyBox" hidden><h3>لماذا نستخدم هذه الطريقة؟</h3><p class="why"></p></div></div><button class="advance primary">ابدأ الخطوة الأولى</button><button class="simplify">لماذا هذه الطريقة؟</button><button class="repeat">راجع ما شرحناه</button><button class="finishClass">إنهاء الحصة</button><div class="history" aria-live="polite"></div><section class="checkBlock" hidden><h3>طبّق على موقف جديد</h3><p class="message" dir="auto"></p><div class="choices"></div><div class="reflection" hidden><label>كيف عرفت؟ اشرح السبب بكلماتك<textarea class="reflectText" maxlength="400" aria-label="سبب إجابتك"></textarea></label><button class="compare">قارن تفسيرك بالشرح</button><p class="compareReply" aria-live="polite"></p></div></section><h3>سؤالك عن الشرح</h3><form class="talk"><input class="typed" maxlength="420" autocomplete="off" placeholder="مثال: لماذا نضرب المقامين؟ أو اكتب مسألة كسور" aria-label="سؤال للمدرّس"><button class="send primary">إرسال</button></form><button class="smart" hidden>شرح آلي إضافي على الجهاز • تنزيل اختياري</button><small class="modelNote" hidden>نموذج تجريبي قد يخطئ، يحتاج تنزيل نحو ٨٠٠ م.ب أول مرة.</small><p class="localReply"></p></div><div class="summaryClass"></div>'
+ panel.innerHTML='<div class="classHead"><b class="role"></b><button class="begin primary">ابدأ الشرح</button></div><div class="live" hidden><p class="stage"></p><div class="worked"><h3>الفكرة التي نحتاجها</h3><p class="idea"></p><h3>المثال الذي سنفهمه</h3><p class="problem" dir="auto"></p><h3>نفكّر قبل الإجابة</h3><textarea class="prediction" maxlength="300" aria-label="توقعك قبل الحل" placeholder="ما المطلوب؟ ماذا تعرف؟ اكتب توقعك إن أردت"></textarea><ol class="ledger"></ol><div class="visual"></div><div class="whyBox" hidden><h3>لماذا نستخدم هذه الطريقة؟</h3><p class="why"></p></div></div><button class="advance primary">ابدأ الخطوة الأولى</button><button class="simplify">لماذا هذه الطريقة؟</button><button class="repeat">راجع ما شرحناه</button><button class="finishClass">إنهاء الحصة</button><div class="history" aria-live="polite"></div><section class="checkBlock" hidden><h3>طبّق على موقف جديد</h3><p class="message" dir="auto"></p><div class="choices"></div><div class="reflection" hidden><label>كيف عرفت؟ اشرح السبب بكلماتك<textarea class="reflectText" maxlength="400" aria-label="سبب إجابتك"></textarea></label><button class="compare">قارن تفسيرك بالشرح</button><p class="compareReply" aria-live="polite"></p></div></section><h3>سؤالك عن الشرح</h3><form class="talk"><input class="typed" maxlength="420" autocomplete="off" placeholder="مثال: لماذا نضرب المقامين؟ أو اكتب مسألة كسور" aria-label="سؤال للمدرّس"><button class="send primary">إرسال</button><button class="geminiTeacher" type="button">اسأل Gemini بهذا السؤال ↗</button></form><button class="smart" hidden>شرح آلي إضافي على الجهاز • تنزيل اختياري</button><small class="modelNote" hidden>نموذج تجريبي قد يخطئ، يحتاج تنزيل نحو ٨٠٠ م.ب أول مرة.</small><p class="localReply"></p></div><div class="summaryClass"></div>'
  get('role').textContent='نتعلّم '+subject+' بالفهم'
  let n=1,tries=0,helped=false,done=false,lastQuestion=''
  const board=get('message'),next=get('advance'),field=get('typed'),choices=get('choices'),notes=get('history')
@@ -427,8 +427,13 @@ function mountTeacher(panel,row,video){
  get('finishClass').onclick=()=>{teacher.stop();get('live').hidden=true;get('begin').textContent='ابدأ الشرح';field.value='';notes.textContent=''}
  get('compare').onclick=()=>{const ownText=get('reflectText').value.trim();get('compareReply').textContent=ownText?'قارن تفسيرك بهذه الفكرة: '+hint+' هل بينت السبب، أم ذكرت الإجابة وحدها؟':'اكتب سببك أولًا. ثم قارنه بالشرح.'}
  get('smart').onclick=()=>modelAnswer(lastQuestion,row,get('localReply'),get('smart'))
+ get('geminiTeacher').onclick=()=>{
+ const question=field.value.trim()||lastQuestion
+ if(!question){respond('اكتب سؤالك في الخانة أولًا.');field.focus();return}
+ if(window.AcademyMedia?.prepareQuestion(mediaHost,question))respond('جهزت سؤالك مع عنوان الدرس في خانة Gemini. اضغط «نسخ السؤال وفتح Gemini» هناك.')
+ }
  get('talk').onsubmit=e=>{
- e.preventDefault();const input=field.value.trim();if(!input)return
+ e.preventDefault();const input=field.value.trim();if(!input)return;lastQuestion=input
  field.value='';get('smart').hidden=true;get('modelNote').hidden=true;get('localReply').textContent=''
  const q=normalize(input)
  if(n===5&&!done){
@@ -454,7 +459,7 @@ function classroom(host,row){
  const video={pause(){}}
  const subjectForMedia=typeof row.subject==='number'?row.subject:all[Number(row.id)].s
  window.AcademyMedia?.mount(host.querySelector('.lessonMedia'),{...row,subject:subjectForMedia})
- mountTeacher(host.querySelector('.teacher'),row,video)
+ mountTeacher(host.querySelector('.teacher'),row,video,host.querySelector('.lessonMedia'))
  const full=host.querySelector('.fullExample')
  for(const [i,line]of row.lines.entries()){
  const p=document.createElement('p');p.textContent=(i>=2?'الخطوة '+(i-1)+' — ':'')+line;full.append(p)
