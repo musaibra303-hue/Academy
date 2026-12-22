@@ -20,7 +20,7 @@ async function test(role){
  const auth={getAuth:()=>({}),setPersistence:async()=>{},signInWithPopup:async()=>({user:{uid:role}}),GoogleAuthProvider:class{},signOut:async()=>{}}
  const db={getFirestore:()=>1,doc:()=>1,getDocFromServer:async()=>{if(role!=='parent')throw {code:'permission-denied'}},collection:()=>1,limit:()=>1,orderBy:()=>1,query:()=>1,getDocsFromServer:async()=>{if(role==='other')throw Error();return {docs:[]}},onSnapshot:(q,cb)=>cb({docs:[]}),addDoc:async(r,x)=>writes.push(x),serverTimestamp:()=>1}
  let code=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0].replace(/const pack=Promise.all[^\n]+/,'const pack=Promise.resolve([{initializeApp:()=>1},auth,db])')
- let ctx=vm.createContext({document,db,auth,assert,writes,alert:()=>{}})
+ let ctx=vm.createContext({document,db,auth,assert,writes,window:{addEventListener(){}},alert:()=>{}})
  vm.runInContext(code,ctx)
  await get('login').click()
 

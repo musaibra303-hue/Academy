@@ -1,5 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>أكاديمية التمكين الأكاديمي</title>
-<style>[hidden]{display:none!important}
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>أكاديمية التمكين الأكاديمي</title>
+<link rel="stylesheet" href="lesson-media.css?v=20261223"><style>[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:auto;background:#f2f6f7;color:#123649;font:17px/1.8 system-ui;max-width:1020px;padding:16px}header,section,details{padding:clamp(16px,3vw,32px);background:white;border-radius:20px;margin-bottom:16px}header{background:linear-gradient(110deg,#087769,#102e48);color:white}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:22px}button,a,select{display:inline-block;font:inherit;color:#134454;background:#edf5f6;border:1px solid #cde1e3;padding:9px 15px;margin:4px;border-radius:12px;cursor:pointer;text-decoration:none}button:hover,a:hover,.primary{background:#086b60;color:white}button:disabled{opacity:.72;cursor:default}#nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}#answers button{display:block;width:100%;margin:8px 0;text-align:start}progress,textarea{width:100%;accent-color:#078273}textarea{height:120px;font:inherit}summary{cursor:pointer;font-weight:bold}small{display:block}#feedback{background:#e9f6ef;padding:14px;border-radius:12px}#feedback:empty{display:none}article{padding:10px;border-bottom:1px solid #dde7eb}input{max-width:100%}
 #subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:16px 0}
 #subjects article{padding:14px;background:#f4f8fa;border-radius:16px;border:1px solid #dce9ed}
@@ -19,13 +19,13 @@
 <section id="paths" tabindex="-1"><h2>الفصل الدراسي الأول · الثاني المتوسط</h2><small>اختر الدرس ثم اضغط «ابدأ الشرح». احتفظ بخطوات الحل أمامك، واسأل عن سببها ثم جرّب بنفسك.</small>
 <div id="schoolTabs"></div><input id="searchLesson" type="search" aria-label="ابحث عن درس" placeholder="ابحث عن درس مثل معدل التغير أو المناعة">
 <div id="room" hidden></div><button id="backSchool" hidden>العودة للفهرس</button><div id="outline"></div>
-<hr><h2>مراجعة وتأسيس · القدرات والتحصيلي</h2><small>هذه التدريبات هي التي تُسجل نتائجها في تقرير ولي الأمر. أمثلة المنهج للتعلم الذاتي.</small><div id="subjects"></div><h2>تدريب شامل لكل مسار</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
+<hr><h2>مراجعة وتأسيس · القدرات والتحصيلي</h2><small>هذه التدريبات هي التي تُسجل نتائجها في تقرير ولي الأمر. أمثلة المنهج للتعلم الذاتي.</small><div id="subjects"></div><a href="videos.html" target="_blank" rel="noopener">مكتبة شروح الرياضيات والإنجليزية ↗</a><h2>تدريب شامل لكل مسار</h2><div id="nav"></div><small>تدريبات تأسيسية أصلية. راجع درس اليوم في كتابك قبل التدريب. القدرات والتحصيلي للتأسيس المبكر فقط.</small><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=مراجعة%20دراسية&ctz=Asia%2FRiyadh" target="_blank" rel="noopener">اختر موعدًا في تقويم Google ↗</a></section>
 <section id="coach"><h2>المدرّس الذكي • تدريب موجّه</h2><p id="tip"></p><button id="extra">مثال تدريبي جديد</button><div id="example" aria-live="polite"></div><small>أمثلة مساعدة لا تدخل في درجات التقرير. اختر المسار لتغيير موضوع التدريب.</small></section>
 <section id="lesson" tabindex="-1"><small id="step"></small><progress id="bar"></progress><h2 id="question" dir="auto"></h2><div id="answers"></div><div id="askTraining"></div><button id="hint">تلميح المدرّس</button><div id="feedback" aria-live="polite"></div><button class="primary" hidden id="next">التالي</button><button id="returnUnits">العودة إلى موادي ودروسي</button></section>
 <details id="parent"><summary>متابعة ولي الأمر • آخر ٧ أيام</summary><p>النسبة من جميع المحاولات، بما فيها التكرار. المراجعة تعتمد آخر إجابة لكل سؤال.</p><div id="report"></div>
 <div id="backup"><button id="download">تصدير النتائج الخاصة</button><label>استعادة نسخة <input type="file" id="restore" accept=".json"></label></div></details>
 
-<script>
+<script src="lesson-media.js?v=20261223"></script><script>
 const names=['الرياضيات','العلوم','الإنجليزية','لغتي الخالدة','القدرات الكمية','القدرات اللفظية','التفكير والاستنتاج','التأسيس للتحصيلي'];
 const bank=[
 [['احسب ٣/٤ + ١/٤',['١','٢/٨','٣/٨'],0,'نجمع البسطين عندما يتساوى المقام.'],['حل 3x=18',['3','6','9'],1,'اقسم الطرفين على 3.'],['جذر 81',['8','9','7'],1,'9 × 9 = 81.']],
@@ -245,7 +245,7 @@ function explain(row,input){
 }
 let activeClass=null
 function releaseMic(){}
-function leaveClass(){activeClass?.stop();activeClass=null}
+function leaveClass(){window.AcademyMedia?.stopAll();activeClass?.stop();activeClass=null}
 if(typeof window!=='undefined'){
  window.speechSynthesis?.cancel()
  window.addEventListener('pagehide',leaveClass)
@@ -449,9 +449,11 @@ function mountTeacher(panel,row,video){
 }
 function classroom(host,row){
  leaveClass();activeFilm?.pause()
- host.innerHTML='<div class="studio"><h2></h2><div class="teacher"></div><details class="written"><summary>المثال مكتوبًا بالكامل</summary><div class="fullExample"></div></details><details class="reference"><summary>عن إعداد الشرح ومراجعه</summary><p>شرح مستقل من إعداد الأكاديمية. الأمثلة اللغوية التدريبية لا تستبدل نص الكتاب الأصلي. استُخدمت نماذج من عرض الكتاب المنشور لمراجعة طريقة التعلم. قد تختلف طبعة مدرستك عن الطبعة المشار إليها.</p><div class="refs"></div></details></div>'
+ host.innerHTML='<div class="studio"><h2></h2><div class="lessonMedia"></div><div class="teacher"></div><details class="written"><summary>المثال مكتوبًا بالكامل</summary><div class="fullExample"></div></details><details class="reference"><summary>عن إعداد الشرح ومراجعه</summary><p>شرح مستقل من إعداد الأكاديمية. الأمثلة اللغوية التدريبية لا تستبدل نص الكتاب الأصلي. استُخدمت نماذج من عرض الكتاب المنشور لمراجعة طريقة التعلم. قد تختلف طبعة مدرستك عن الطبعة المشار إليها.</p><div class="refs"></div></details></div>'
  const title=host.querySelector('h2');title.textContent=row.title
  const video={pause(){}}
+ const subjectForMedia=typeof row.subject==='number'?row.subject:all[Number(row.id)].s
+ window.AcademyMedia?.mount(host.querySelector('.lessonMedia'),{...row,subject:subjectForMedia})
  mountTeacher(host.querySelector('.teacher'),row,video)
  const full=host.querySelector('.fullExample')
  for(const [i,line]of row.lines.entries()){
